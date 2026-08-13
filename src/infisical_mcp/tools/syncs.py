@@ -27,6 +27,7 @@ DESTINATION_FIELD = Field(
 
 def register(registry: ToolRegistry) -> None:
     client = registry.client
+    mode = registry.config.mode
 
     @registry.tool(
         name="list-sync-options",
@@ -193,6 +194,11 @@ def register(registry: ToolRegistry) -> None:
 
         action='remove' deletes secrets at the destination, not in Infisical.
         """
+        if action == "remove" and mode != "admin":
+            raise ValueError(
+                "action='remove' deletes the synced secrets at the destination and "
+                "requires INFISICAL_MCP_MODE=admin. Use 'sync' or 'import' otherwise."
+            )
         return await client.request(
             "POST", f"{BASE}/{destination}/{syncId}/{_ACTION_PATHS[action]}"
         )

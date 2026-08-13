@@ -106,6 +106,30 @@ async def test_trigger_remove_hits_the_remove_secrets_endpoint():
 
 
 @respx.mock
+async def test_trigger_remove_is_refused_at_write_mode():
+    route = respx.route(host="app.infisical.com")
+    registry = make_registry(mode="write")
+    result = await tool(registry, "trigger-secret-sync")(
+        destination="github", syncId="s1", action="remove"
+    )
+    assert "admin" in result["error"]["message"]
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_trigger_remove_succeeds_at_admin_mode():
+    route = respx.post(f"{HOST}/api/v1/secret-syncs/github/s1/remove-secrets").mock(
+        return_value=httpx.Response(200, json={"secretSync": {}})
+    )
+    registry = make_registry(mode="admin")
+    result = await tool(registry, "trigger-secret-sync")(
+        destination="github", syncId="s1", action="remove"
+    )
+    assert "error" not in result
+    assert route.call_count == 1
+
+
+@respx.mock
 async def test_list_sync_options_needs_no_destination():
     route = respx.get(f"{HOST}/api/v1/secret-syncs/options").mock(
         return_value=httpx.Response(200, json={"secretSyncOptions": []})
