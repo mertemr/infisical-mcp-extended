@@ -9,9 +9,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 
 from .client import InfisicalClient, InfisicalError
 from .config import Config, Mode
+
+READ_METHODS = frozenset({"GET"})
+DESTRUCTIVE_METHODS = frozenset({"DELETE"})
+IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "PATCH", "DELETE"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,6 +32,52 @@ class ToolSpec:
     toolset: str
     min_mode: Mode
     endpoints: tuple[tuple[str, str], ...]
+
+
+def _title_from(name: str) -> str:
+    """'create-project-role' -> 'Create project role', for the client's tool picker."""
+    words = name.replace("-", " ")
+    return words[:1].upper() + words[1:]
+
+
+def build_annotations(
+    name: str,
+    min_mode: Mode,
+    endpoints: tuple[tuple[str, str], ...],
+    *,
+    read_only: bool | None = None,
+    destructive: bool | None = None,
+) -> ToolAnnotations:
+    """Derive the MCP annotations a client uses to group tools by permission.
+
+    Without these a client has no way to tell a listing apart from a deletion and
+    files every tool under one bucket. The mapping is deliberately aligned with
+    this server's own mode tiers so the two agree:
+
+    - `read_only_hint` is true only when every declared endpoint is a GET. A tool
+      with no endpoint at all (the permission catalog) is read-only by definition.
+    - `destructive_hint` is true for any DELETE, and for every `admin` tool. Admin
+      here means the tool changes who can reach secrets — roles, memberships,
+      privileges, project and environment deletion. Granting access is not
+      "destructive" in the narrow sense, but it belongs in the same
+      highest-caution bucket, and putting it anywhere else would understate it.
+    - `open_world_hint` is true whenever the tool reaches Infisical.
+
+    `read_only` and `destructive` override the derivation. `infisical-api-request`
+    needs that: its `min_mode` is `read-only` because GET must work in every mode,
+    yet at `admin` it can call any endpoint, so deriving from the mode would file a
+    tool that mutates under "read-only".
+    """
+    methods = {method.upper() for method, _ in endpoints}
+    derived_read_only = methods <= READ_METHODS
+    derived_destructive = bool(methods & DESTRUCTIVE_METHODS) or min_mode == "admin"
+    return ToolAnnotations(
+        title=_title_from(name),
+        readOnlyHint=derived_read_only if read_only is None else read_only,
+        destructiveHint=derived_destructive if destructive is None else destructive,
+        idempotentHint=bool(methods) and methods <= IDEMPOTENT_METHODS,
+        openWorldHint=bool(endpoints),
+    )
 
 
 class ToolRegistry:
@@ -55,8 +106,15 @@ class ToolRegistry:
         toolset: str,
         min_mode: Mode,
         endpoints: tuple[tuple[str, str], ...] = (),
+        read_only: bool | None = None,
+        destructive: bool | None = None,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-        """Declare a tool. Registers it only when the config permits."""
+        """Declare a tool. Registers it only when the config permits.
+
+        `read_only` and `destructive` override the annotation derivation; see
+        `build_annotations`. Leave them unset unless the tool's real behaviour
+        differs from what its mode and endpoints imply.
+        """
         if any(spec.name == name for spec in self.specs):
             raise ValueError(f"Duplicate tool name: {name}")
 
@@ -74,7 +132,16 @@ class ToolRegistry:
 
             if self.config.is_enabled(toolset, min_mode):
                 self.mcp.add_tool(
-                    wrapper, name=name, description=inspect.getdoc(fn) or name
+                    wrapper,
+                    name=name,
+                    description=inspect.getdoc(fn) or name,
+                    annotations=build_annotations(
+                        name,
+                        min_mode,
+                        endpoints,
+                        read_only=read_only,
+                        destructive=destructive,
+                    ),
                 )
                 self._registered.append(name)
             return wrapper
