@@ -129,6 +129,19 @@ async def test_a_temporary_role_assignment_is_sent_verbatim():
 
 
 @respx.mock
+async def test_updating_a_user_membership_roles_uses_the_membership_path():
+    route = respx.patch(f"{HOST}/api/v1/projects/p1/memberships/m1").mock(
+        return_value=httpx.Response(200, json={"roles": []})
+    )
+    registry = make_registry()
+    await tool(registry, "update-project-member-roles")(
+        projectId="p1", type="user", memberId="m1", roles=[{"role": "admin"}]
+    )
+    assert b"admin" in route.calls[0].request.content
+    assert route.call_count == 1
+
+
+@respx.mock
 async def test_removing_a_user_sends_emails_in_the_body():
     route = respx.delete(f"{HOST}/api/v1/projects/p1/memberships").mock(
         return_value=httpx.Response(200, json={"memberships": []})
