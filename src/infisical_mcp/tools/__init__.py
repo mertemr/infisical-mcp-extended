@@ -4,6 +4,6 @@ from __future__ import annotations
 
 from types import ModuleType
 
-from . import members, privileges, roles
+from . import environments, members, privileges, projects, roles
 
-TOOL_MODULES: tuple[ModuleType, ...] = (roles, members, privileges)
+TOOL_MODULES: tuple[ModuleType, ...] = (roles, members, privileges, projects, environments)
