@@ -122,3 +122,70 @@ async def test_delete_uses_the_privilege_id_path():
     registry = make_registry()
     await tool(registry, "delete-identity-privilege")(id="pr1")
     assert route.call_count == 1
+
+
+@respx.mock
+async def test_update_with_only_slug_sends_slug_without_permissions_or_type():
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "update-identity-privilege")(id="pr1", slug="new-slug")
+
+    body = json.loads(route.calls[0].request.content)
+    assert body["slug"] == "new-slug"
+    assert "permissions" not in body
+    assert "type" not in body
+
+
+@respx.mock
+async def test_update_with_permissions_sends_validated_permissions():
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "update-identity-privilege")(
+        id="pr1",
+        permissions=[{"subject": "secrets", "action": "read"}],
+    )
+
+    body = json.loads(route.calls[0].request.content)
+    assert body["permissions"][0]["subject"] == "secrets"
+    assert body["permissions"][0]["action"] == "read"
+
+
+@respx.mock
+async def test_update_with_temporary_access_assembles_type_object():
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "update-identity-privilege")(
+        id="pr1",
+        isTemporary=True,
+        temporaryRange="2h",
+        temporaryAccessStartTime="2026-08-12T10:00:00Z",
+    )
+
+    body = json.loads(route.calls[0].request.content)
+    assert body["type"] == {
+        "isTemporary": True,
+        "temporaryMode": "relative",
+        "temporaryRange": "2h",
+        "temporaryAccessStartTime": "2026-08-12T10:00:00Z",
+    }
+
+
+async def test_update_with_temporary_without_range_is_rejected_before_request():
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
+    registry = make_registry()
+    result = await tool(registry, "update-identity-privilege")(
+        id="pr1",
+        isTemporary=True,
+    )
+
+    assert "error" in result
+    assert "temporaryRange" in result["error"]["message"]
+    assert route.call_count == 0
