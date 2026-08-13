@@ -4,8 +4,15 @@ Every subject gets its own model: `action` is a Literal over that subject's
 actions, `conditions` exists only where the subject supports it and accepts
 only that subject's keys and each key's own operators, and `inverted` exists
 only where inversion is supported. The models are assembled into a
-discriminated union on `subject`, which is what FastMCP renders into the
-tool's JSON Schema.
+discriminated union on `subject`, used internally by `validate_permissions`.
+
+The union is deliberately not exported: rendering it into a tool's JSON
+Schema costs ~26k tokens per tool (51 subjects x their own actions/
+conditions/operators), and it would be re-sent on every request across every
+tool that took it as an argument. Tools instead declare their permissions
+argument as `list[dict[str, Any]]` with `PERMISSIONS_ARG_DESCRIPTION` as its
+description, and rely on `validate_permissions` at call time for the same
+safety guarantees.
 """
 
 from __future__ import annotations
@@ -25,6 +32,14 @@ OPERATOR_HELP: dict[str, str] = {
     "$elemMatch": "matches a nested key/value pair",
 }
 
+PERMISSIONS_ARG_DESCRIPTION = (
+    "Permission rules, as a list of objects. Each entry needs a 'subject', "
+    "an 'action' (one action or a list of them), and optionally 'conditions' "
+    "and 'inverted'. Actions, condition keys and operators differ per subject "
+    "- call describe-permission-subjects first to get the valid values for the "
+    "subject you want. Invalid combinations are rejected before any request is sent."
+)
+
 
 class PermissionValidationError(ValueError):
     """A permission entry does not fit the subject it names."""
@@ -42,7 +57,7 @@ def _operator_model(subject: str, key: str, operators: tuple[str, ...]) -> type[
         fields[operator] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
     return create_model(
         f"{subject}_{key}_operators".replace("-", "_"),
-        __config__=ConfigDict(extra="forbid", populate_by_name=True),
+        __config__=ConfigDict(extra="forbid"),
         **fields,
     )
 
@@ -91,9 +106,10 @@ def _subject_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
 
 _MODELS = tuple(_subject_model(name, spec) for name, spec in sorted(PERMISSION_SUBJECTS.items()))
 
-PermissionInput = Annotated[Union[_MODELS], Field(discriminator="subject")]  # type: ignore[valid-type]
+# Internal only - do not annotate a tool argument with this. See module docstring.
+_PermissionEntry = Annotated[Union[_MODELS], Field(discriminator="subject")]  # type: ignore[valid-type]
 
-_ADAPTER: TypeAdapter[list[PermissionInput]] = TypeAdapter(list[PermissionInput])
+_ADAPTER: TypeAdapter[list[_PermissionEntry]] = TypeAdapter(list[_PermissionEntry])
 
 
 def validate_permissions(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:

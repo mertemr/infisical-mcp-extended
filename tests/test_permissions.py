@@ -32,6 +32,8 @@ def test_conditions_and_inversion_survive_validation():
         ]
     )
     assert out[0]["conditions"]["environment"] == {"$eq": "prod"}
+    assert out[0]["conditions"]["secretPath"] == {"$glob": "/app/**"}
+    assert out[0]["inverted"] is False
 
 
 def test_a_bare_string_condition_value_is_accepted():
@@ -101,3 +103,9 @@ def test_describe_subjects_can_focus_on_one_subject():
     described = describe_subjects("secrets")
     assert set(described["subjects"]) == {"secrets"}
     assert "readValue" in described["subjects"]["secrets"]["actions"]
+
+
+def test_the_permission_union_is_not_part_of_the_public_surface():
+    import infisical_mcp.permissions as perms
+
+    assert not hasattr(perms, "PermissionInput")
