@@ -119,6 +119,30 @@ def test_the_full_surface_is_registered_in_admin_mode():
     assert len(set(registry.registered_names())) == len(registry.registered_names())
 
 
+def registry_for(mode: str, toolsets: str):
+    config = Config.from_env(
+        {
+            "INFISICAL_AUTH_METHOD": "access-token",
+            "INFISICAL_TOKEN": "st.abc",
+            "INFISICAL_MCP_MODE": mode,
+            "INFISICAL_MCP_TOOLSETS": toolsets,
+        }
+    )
+    return build_registry(config, InfisicalClient(config))
+
+
+def test_readme_tool_counts_are_accurate():
+    # README.md states 32 / 46 / 61 tools for these three profiles. This
+    # pins those numbers so they can't silently drift out of sync with the
+    # code. If this fails, fix the code or the README - never just the
+    # expected numbers here without re-checking why the count moved.
+    assert len(registry_for("write", "core,secrets").registered_names()) == 32
+    assert len(registry_for("admin", "core,secrets").registered_names()) == 46
+    assert (
+        len(registry_for("admin", "core,secrets,syncs,governance").registered_names()) == 61
+    )
+
+
 # Computed once at collection; each test still builds its own registry
 # below so respx and client state never leak between tool invocations.
 _ALL_TOOL_NAMES = sorted({s.name for s in full_registry().specs})
