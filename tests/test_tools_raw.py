@@ -50,30 +50,45 @@ async def test_read_only_mode_allows_get():
     assert result == {"roles": []}
 
 
+@respx.mock
 async def test_read_only_mode_refuses_mutations():
+    route = respx.route(host="app.infisical.com")
     result = await call(make_registry(mode="read-only"))(
         method="DELETE", path="/api/v1/organization/roles/r1"
     )
     assert "read-only" in result["error"]["message"]
+    assert route.call_count == 0
 
 
+@respx.mock
 async def test_paths_outside_the_api_namespace_are_refused():
+    route = respx.route(host="app.infisical.com")
     result = await call(make_registry())(method="GET", path="/etc/passwd")
     assert "/api/" in result["error"]["message"]
+    assert route.call_count == 0
 
 
+@respx.mock
 async def test_absolute_urls_are_refused():
+    route = respx.route(host="app.infisical.com")
     result = await call(make_registry())(
         method="GET", path="https://evil.example.com/api/v1/x"
     )
     assert "error" in result
+    assert route.call_count == 0
 
 
+@respx.mock
 async def test_traversal_is_refused():
+    route = respx.route(host="app.infisical.com")
     result = await call(make_registry())(method="GET", path="/api/v1/../../etc/passwd")
     assert "error" in result
+    assert route.call_count == 0
 
 
+@respx.mock
 async def test_an_unknown_method_is_refused():
+    route = respx.route(host="app.infisical.com")
     result = await call(make_registry())(method="TRACE", path="/api/v1/projects")
     assert "TRACE" in result["error"]["message"]
+    assert route.call_count == 0
