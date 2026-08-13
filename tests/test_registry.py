@@ -113,3 +113,18 @@ async def test_handler_and_schema_are_reachable_for_a_registered_tool():
 
     assert await registry.handler("get-thing")(thingId="t1") == {"id": "t1"}
     assert registry.schema("get-thing")["required"] == ["thingId"]
+
+
+def test_an_unregistered_name_says_why_it_is_missing():
+    """AttributeError from a private None told the reader nothing useful."""
+    registry = make_registry(INFISICAL_MCP_MODE="write", INFISICAL_MCP_TOOLSETS="core")
+
+    @registry.tool(name="gated", toolset="core", min_mode="admin")
+    async def gated():
+        return {}
+
+    with pytest.raises(LookupError, match="declared but not registered"):
+        registry.handler("gated")
+
+    with pytest.raises(LookupError, match="not declared by any tool module"):
+        registry.schema("never-existed")

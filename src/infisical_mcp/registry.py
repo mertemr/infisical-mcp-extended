@@ -98,13 +98,33 @@ class ToolRegistry:
     def registered_names(self) -> list[str]:
         return list(self._registered)
 
+    def _registered_tool(self, name: str) -> Any:
+        """The MCP-side tool record, with an error that says what went wrong.
+
+        Reaching through the SDK's private tool manager is deliberate and confined
+        to this one method: it is the only supported way to get at a registered
+        tool's callable and schema, and keeping it here means an SDK change is a
+        one-line fix rather than a sweep through eleven test modules.
+        """
+        tool = self.mcp._tool_manager.get_tool(name)
+        if tool is None:
+            declared = any(spec.name == name for spec in self.specs)
+            reason = (
+                f"declared but not registered under mode={self.config.mode!r} with "
+                f"toolsets={','.join(sorted(self.config.toolsets))}"
+                if declared
+                else "not declared by any tool module"
+            )
+            raise LookupError(f"No registered tool named {name!r}: {reason}")
+        return tool
+
     def handler(self, name: str) -> Callable[..., Any]:
         """The registered handler for a tool, for tests and the contract check."""
-        return self.mcp._tool_manager.get_tool(name).fn
+        return self._registered_tool(name).fn
 
     def schema(self, name: str) -> dict[str, Any]:
         """The tool's generated JSON Schema for its arguments."""
-        return self.mcp._tool_manager.get_tool(name).parameters
+        return self._registered_tool(name).parameters
 
     def tool(
         self,
@@ -136,6 +156,13 @@ class ToolRegistry:
                 except InfisicalError as exc:
                     return exc.as_dict()
                 except ValueError as exc:
+                    # Deliberately broad: PermissionValidationError and the handlers'
+                    # own argument guards are all ValueErrors, and turning them into a
+                    # payload is what lets a model correct itself instead of seeing a
+                    # traceback. The cost is that an unrelated ValueError from deeper in
+                    # a handler is reported the same way, so a genuine bug can read as
+                    # tidy user error. Accepted; anything that is not a ValueError or an
+                    # InfisicalError still propagates.
                     return {"error": {"status": 0, "message": str(exc), "requestId": None}}
 
             if self.config.is_enabled(toolset, min_mode):
