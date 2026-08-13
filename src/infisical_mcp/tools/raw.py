@@ -20,11 +20,15 @@ def register(registry: ToolRegistry) -> None:
         name="infisical-api-request",
         toolset="core",
         min_mode="read-only",
-        # min_mode is read-only so GET works in every mode, but at admin this tool
-        # can call any endpoint. Deriving the annotations from the mode would file a
-        # tool that mutates under "read-only", so state the truth explicitly.
+        # Every annotation derivation breaks on this tool, so state them explicitly.
+        # min_mode is read-only so GET works in every mode, but at admin it can call
+        # any endpoint — deriving from the mode would advertise a tool that mutates as
+        # read-only. And it declares no endpoints because it is a catch-all, which
+        # would otherwise mark the one tool that can reach anything as not touching
+        # the outside world.
         read_only=False,
         destructive=True,
+        open_world=True,
     )
     async def infisical_api_request(
         path: Annotated[

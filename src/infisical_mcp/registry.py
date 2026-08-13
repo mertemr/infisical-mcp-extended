@@ -34,10 +34,15 @@ class ToolSpec:
     endpoints: tuple[tuple[str, str], ...]
 
 
+ACRONYMS = {"api": "API", "kms": "KMS", "pki": "PKI", "ttl": "TTL"}
+
+
 def _title_from(name: str) -> str:
     """'create-project-role' -> 'Create project role', for the client's tool picker."""
-    words = name.replace("-", " ")
-    return words[:1].upper() + words[1:]
+    words = [ACRONYMS.get(word, word) for word in name.split("-")]
+    first = words[0]
+    words[0] = first if first in ACRONYMS.values() else first.capitalize()
+    return " ".join(words)
 
 
 def build_annotations(
@@ -47,6 +52,7 @@ def build_annotations(
     *,
     read_only: bool | None = None,
     destructive: bool | None = None,
+    open_world: bool | None = None,
 ) -> ToolAnnotations:
     """Derive the MCP annotations a client uses to group tools by permission.
 
@@ -63,10 +69,11 @@ def build_annotations(
       highest-caution bucket, and putting it anywhere else would understate it.
     - `open_world_hint` is true whenever the tool reaches Infisical.
 
-    `read_only` and `destructive` override the derivation. `infisical-api-request`
-    needs that: its `min_mode` is `read-only` because GET must work in every mode,
-    yet at `admin` it can call any endpoint, so deriving from the mode would file a
-    tool that mutates under "read-only".
+    The three overrides exist for `infisical-api-request`, which breaks every
+    derivation: its `min_mode` is `read-only` because GET must work in every mode
+    yet at `admin` it can call any endpoint, and it declares no endpoints at all
+    because it is a catch-all — so deriving would advertise a tool that mutates as
+    read-only and a tool that calls anything as not reaching the outside world.
     """
     methods = {method.upper() for method, _ in endpoints}
     derived_read_only = methods <= READ_METHODS
@@ -76,7 +83,7 @@ def build_annotations(
         readOnlyHint=derived_read_only if read_only is None else read_only,
         destructiveHint=derived_destructive if destructive is None else destructive,
         idempotentHint=bool(methods) and methods <= IDEMPOTENT_METHODS,
-        openWorldHint=bool(endpoints),
+        openWorldHint=bool(endpoints) if open_world is None else open_world,
     )
 
 
@@ -108,12 +115,13 @@ class ToolRegistry:
         endpoints: tuple[tuple[str, str], ...] = (),
         read_only: bool | None = None,
         destructive: bool | None = None,
+        open_world: bool | None = None,
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         """Declare a tool. Registers it only when the config permits.
 
-        `read_only` and `destructive` override the annotation derivation; see
-        `build_annotations`. Leave them unset unless the tool's real behaviour
-        differs from what its mode and endpoints imply.
+        `read_only`, `destructive` and `open_world` override the annotation
+        derivation; see `build_annotations`. Leave them unset unless the tool's real
+        behaviour differs from what its mode and endpoints imply.
         """
         if any(spec.name == name for spec in self.specs):
             raise ValueError(f"Duplicate tool name: {name}")
@@ -141,6 +149,7 @@ class ToolRegistry:
                         endpoints,
                         read_only=read_only,
                         destructive=destructive,
+                        open_world=open_world,
                     ),
                 )
                 self._registered.append(name)

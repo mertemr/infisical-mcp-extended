@@ -106,3 +106,15 @@ def test_read_and_write_tools_are_actually_distinguishable():
     assert "delete-project" in destructive
     assert "create-secret" in plain_write
     assert read_only and destructive and plain_write
+
+
+def test_the_escape_hatch_is_open_world_despite_declaring_no_endpoints():
+    """It declares none because it is a catch-all, not because it stays local."""
+    ann = annotations_by_name()["infisical-api-request"]
+    assert ann.open_world_hint is True
+
+
+def test_acronyms_survive_the_title():
+    assert build_annotations("infisical-api-request", "read-only", ()).title == (
+        "Infisical API request"
+    )
