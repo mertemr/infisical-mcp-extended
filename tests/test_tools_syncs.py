@@ -43,8 +43,9 @@ async def test_list_secret_syncs_interpolates_the_destination():
         return_value=httpx.Response(200, json={"secretSyncs": []})
     )
     registry = make_registry()
-    await tool(registry, "list-secret-syncs")(destination="github")
+    await tool(registry, "list-secret-syncs")(destination="github", projectId="p1")
     assert route.call_count == 1
+    assert route.calls[0].request.url.params["projectId"] == "p1"
 
 
 @respx.mock

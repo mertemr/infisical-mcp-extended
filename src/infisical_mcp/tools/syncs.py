@@ -50,9 +50,12 @@ def register(registry: ToolRegistry) -> None:
     )
     async def list_secret_syncs(
         destination: Annotated[Destination, DESTINATION_FIELD],
+        projectId: str,
     ) -> dict[str, Any]:
         """List the configured syncs for one destination."""
-        return await client.request("GET", f"{BASE}/{destination}")
+        return await client.request(
+            "GET", f"{BASE}/{destination}", params={"projectId": projectId}
+        )
 
     @registry.tool(
         name="get-secret-sync",
