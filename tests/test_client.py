@@ -180,3 +180,31 @@ async def test_none_valued_params_and_body_fields_are_dropped():
     request = route.calls[0].request
     assert b'"secretComment"' not in request.content
     assert "drop" not in request.url.query.decode()
+
+
+@respx.mock
+async def test_a_login_response_missing_access_token_surfaces_as_an_error():
+    respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
+        return_value=httpx.Response(200, json={"message": "ok"})
+    )
+    client = InfisicalClient(universal_config())
+    with pytest.raises(InfisicalError) as excinfo:
+        await client.request("GET", "/api/v1/projects")
+    await client.aclose()
+
+    rendered = str(excinfo.value) + repr(excinfo.value.as_dict())
+    assert "csecret" not in rendered
+
+
+@respx.mock
+async def test_a_transport_failure_surfaces_as_an_error_without_leaking_the_request():
+    respx.get(f"{HOST}/api/v1/projects").mock(side_effect=httpx.ConnectError("boom"))
+    client = InfisicalClient(token_config())
+    with pytest.raises(InfisicalError) as excinfo:
+        await client.request("GET", "/api/v1/projects")
+    await client.aclose()
+
+    assert excinfo.value.status == 0
+    rendered = str(excinfo.value) + repr(excinfo.value.as_dict())
+    assert "st.abc" not in rendered
+    assert "Bearer" not in rendered

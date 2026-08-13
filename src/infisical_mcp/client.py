@@ -67,6 +67,23 @@ def _extract_error(response: httpx.Response) -> InfisicalError:
     return InfisicalError(response.status_code, message, request_id)
 
 
+def _parse_access_token(response: httpx.Response) -> str | None:
+    """Pull `accessToken` out of a 2xx login/renew body, without trusting its shape."""
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    if not isinstance(body, dict):
+        return None
+    token = body.get("accessToken")
+    return token if isinstance(token, str) else None
+
+
+def _transport_error(exc: httpx.HTTPError) -> InfisicalError:
+    """Reduce a transport failure to an error, never touching `exc.request`."""
+    return InfisicalError(0, f"transport error: {type(exc).__name__}")
+
+
 class InfisicalClient:
     def __init__(self, config: Config, http: httpx.AsyncClient | None = None) -> None:
         self._config = config
@@ -84,28 +101,42 @@ class InfisicalClient:
     async def _ensure_token(self) -> str:
         if self._token is not None:
             return self._token
-        response = await self._http.post(
-            self._url(LOGIN_PATH),
-            json={
-                "clientId": self._config.client_id,
-                "clientSecret": self._config.client_secret,
-            },
-        )
+        try:
+            response = await self._http.post(
+                self._url(LOGIN_PATH),
+                json={
+                    "clientId": self._config.client_id,
+                    "clientSecret": self._config.client_secret,
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise _transport_error(exc) from None
         if response.status_code >= 400:
             raise _extract_error(response)
-        self._token = response.json()["accessToken"]
+        token = _parse_access_token(response)
+        if token is None:
+            raise InfisicalError(
+                response.status_code, "malformed login response: missing accessToken"
+            )
+        self._token = token
         return self._token
 
     async def _renew_token(self) -> str | None:
         """Renew once. Returns None when renewal is impossible or fails."""
         if self._config.auth_method != "universal-auth" or self._token is None:
             return None
-        response = await self._http.post(
-            self._url(RENEW_PATH), json={"accessToken": self._token}
-        )
+        try:
+            response = await self._http.post(
+                self._url(RENEW_PATH), json={"accessToken": self._token}
+            )
+        except httpx.HTTPError:
+            return None
         if response.status_code >= 400:
             return None
-        self._token = response.json()["accessToken"]
+        token = _parse_access_token(response)
+        if token is None:
+            return None
+        self._token = token
         return self._token
 
     async def request(
@@ -148,10 +179,13 @@ class InfisicalClient:
         clean_json = (
             None if json is None else {k: v for k, v in json.items() if v is not None}
         )
-        return await self._http.request(
-            method,
-            self._url(path),
-            headers={"Authorization": f"Bearer {token}"},
-            params=clean_params,
-            json=clean_json,
-        )
+        try:
+            return await self._http.request(
+                method,
+                self._url(path),
+                headers={"Authorization": f"Bearer {token}"},
+                params=clean_params,
+                json=clean_json,
+            )
+        except httpx.HTTPError as exc:
+            raise _transport_error(exc) from None
