@@ -47,14 +47,21 @@ def register(registry: ToolRegistry) -> None:
         approval policies, KMS, PKI and the rest of the long tail. Prefer the
         dedicated tools where they exist; they validate input and this does not.
 
+        GET works in any mode. Any other method requires
+        INFISICAL_MCP_MODE=admin: this tool bypasses per-tool validation and
+        can reach role, membership and privilege endpoints, so it is gated at
+        the same level as those tools.
+
         The path is confined to the configured Infisical host's /api namespace.
         """
         upper = method.upper()
         if upper not in METHODS:
             raise ValueError(f"Unsupported method {method!r}. Use one of: {', '.join(METHODS)}")
-        if mode == "read-only" and upper not in READ_METHODS:
+        if upper not in READ_METHODS and mode != "admin":
             raise ValueError(
-                f"Server is in read-only mode; {upper} is not permitted. "
-                "Set INFISICAL_MCP_MODE=write or admin to allow mutations."
+                f"{upper} through infisical-api-request requires INFISICAL_MCP_MODE=admin. "
+                "This tool bypasses per-tool validation and can reach role, membership and "
+                "privilege endpoints, so it is gated at the same level as those tools. "
+                "GET is available in every mode."
             )
         return await client.request(upper, path, params=params, json=body)

@@ -56,8 +56,30 @@ async def test_read_only_mode_refuses_mutations():
     result = await call(make_registry(mode="read-only"))(
         method="DELETE", path="/api/v1/organization/roles/r1"
     )
-    assert "read-only" in result["error"]["message"]
+    assert "admin" in result["error"]["message"]
     assert route.call_count == 0
+
+
+@respx.mock
+async def test_write_mode_refuses_mutations():
+    route = respx.route(host="app.infisical.com")
+    result = await call(make_registry(mode="write"))(
+        method="DELETE", path="/api/v1/organization/roles/r1"
+    )
+    assert "admin" in result["error"]["message"]
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_admin_mode_allows_mutations():
+    route = respx.delete(f"{HOST}/api/v1/organization/roles/r1").mock(
+        return_value=httpx.Response(200, json={"ok": True})
+    )
+    result = await call(make_registry(mode="admin"))(
+        method="DELETE", path="/api/v1/organization/roles/r1"
+    )
+    assert result == {"ok": True}
+    assert route.call_count == 1
 
 
 @respx.mock

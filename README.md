@@ -59,12 +59,17 @@ Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
 Mode filtering happens at registration: a tool above the current mode is not
 registered and cannot be called.
 
-- **`read-only`** — GET only. `infisical-api-request` refuses mutations.
+- **`read-only`** — GET only.
 - **`write`** — secrets, folders, imports, tags, projects, environments,
   dynamic secrets, syncs. 32 tools with the default toolsets.
 - **`admin`** — adds roles, memberships, privileges, project settings,
   environment and project deletion, sync deletion, templates. 46 tools with
   the default toolsets, 61 with every toolset enabled.
+
+`infisical-api-request` is registered at every mode, but GET is the only
+method it allows below `admin`; any other method through it requires
+`INFISICAL_MCP_MODE=admin`, the same gate as the dedicated role, membership
+and privilege tools, since it can reach those same endpoints.
 
 Everything that can grant access — roles, memberships, privileges — requires
 `admin`, which is not the default. A server running with defaults cannot give
