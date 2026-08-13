@@ -91,7 +91,11 @@ async def test_a_temporary_privilege_assembles_the_full_type_object():
     }
 
 
+@respx.mock
 async def test_a_temporary_privilege_without_a_range_is_rejected():
+    route = respx.post(f"{HOST}{BASE}").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
     registry = make_registry()
     result = await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -101,9 +105,14 @@ async def test_a_temporary_privilege_without_a_range_is_rejected():
         isTemporary=True,
     )
     assert "temporaryRange" in result["error"]["message"]
+    assert route.call_count == 0
 
 
+@respx.mock
 async def test_an_invalid_permission_is_rejected_before_the_request():
+    route = respx.post(f"{HOST}{BASE}").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
     registry = make_registry()
     result = await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -112,6 +121,7 @@ async def test_an_invalid_permission_is_rejected_before_the_request():
         permissions=[{"subject": "secrets", "action": "rotate-secrets"}],
     )
     assert "error" in result
+    assert route.call_count == 0
 
 
 @respx.mock
@@ -152,6 +162,7 @@ async def test_update_with_permissions_sends_validated_permissions():
     body = json.loads(route.calls[0].request.content)
     assert body["permissions"][0]["subject"] == "secrets"
     assert body["permissions"][0]["action"] == "read"
+    assert "slug" not in body
 
 
 @respx.mock
@@ -176,6 +187,7 @@ async def test_update_with_temporary_access_assembles_type_object():
     }
 
 
+@respx.mock
 async def test_update_with_temporary_without_range_is_rejected_before_request():
     route = respx.patch(f"{HOST}{BASE}/pr1").mock(
         return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
@@ -188,4 +200,24 @@ async def test_update_with_temporary_without_range_is_rejected_before_request():
 
     assert "error" in result
     assert "temporaryRange" in result["error"]["message"]
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_temporary_privilege_without_start_time_is_rejected():
+    route = respx.post(f"{HOST}{BASE}").mock(
+        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
+    )
+    registry = make_registry()
+    result = await tool(registry, "create-identity-privilege")(
+        projectId="p1",
+        identityId="i1",
+        slug="bad",
+        permissions=[{"subject": "secrets", "action": "read"}],
+        isTemporary=True,
+        temporaryRange="1h",
+    )
+
+    assert "error" in result
+    assert "temporaryAccessStartTime" in result["error"]["message"]
     assert route.call_count == 0
