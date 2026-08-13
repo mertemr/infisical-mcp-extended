@@ -1,0 +1,141 @@
+"""Permission models derived from the generated subject catalog.
+
+Every subject gets its own model: `action` is a Literal over that subject's
+actions, `conditions` exists only where the subject supports it and accepts
+only that subject's keys and each key's own operators, and `inverted` exists
+only where inversion is supported. The models are assembled into a
+discriminated union on `subject`, which is what FastMCP renders into the
+tool's JSON Schema.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal, Union
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, create_model
+
+from ._generated.permission_catalog import PERMISSION_SUBJECTS, SubjectSpec
+
+OPERATOR_HELP: dict[str, str] = {
+    "$eq": "exact match",
+    "$ne": "not equal",
+    "$in": "matches any value in the list",
+    "$glob": "wildcard match, e.g. /app/**",
+    "$all": "matches only when every listed value is present",
+    "$elemMatch": "matches a nested key/value pair",
+}
+
+
+class PermissionValidationError(ValueError):
+    """A permission entry does not fit the subject it names."""
+
+
+def _operator_model(subject: str, key: str, operators: tuple[str, ...]) -> type[BaseModel]:
+    fields: dict[str, Any] = {}
+    for operator in operators:
+        if operator in ("$in", "$all"):
+            annotation: Any = list[str] | None
+        elif operator == "$elemMatch":
+            annotation = dict[str, str] | None
+        else:
+            annotation = str | None
+        fields[operator] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
+    return create_model(
+        f"{subject}_{key}_operators".replace("-", "_"),
+        __config__=ConfigDict(extra="forbid", populate_by_name=True),
+        **fields,
+    )
+
+
+def _conditions_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
+    fields: dict[str, Any] = {}
+    for key, operators in spec.conditions.items():
+        operator_model = _operator_model(subject, key, operators)
+        allowed = ", ".join(operators)
+        fields[key] = (
+            Union[str, operator_model, None],
+            Field(default=None, description=f"Operators: {allowed}. A bare string means $eq."),
+        )
+    return create_model(
+        f"{subject}_conditions".replace("-", "_"),
+        __config__=ConfigDict(extra="forbid"),
+        **fields,
+    )
+
+
+def _subject_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
+    action_literal = Literal[spec.actions]  # type: ignore[valid-type]
+    fields: dict[str, Any] = {
+        "subject": (Literal[subject], Field(description=f"Resource type: {subject}")),  # type: ignore[valid-type]
+        "action": (
+            Union[action_literal, list[action_literal]],
+            Field(description=f"One or more of: {', '.join(spec.actions)}"),
+        ),
+    }
+    if spec.conditions:
+        fields["conditions"] = (
+            Union[_conditions_model(subject, spec), None],
+            Field(default=None, description="Narrows the rule to matching resources."),
+        )
+    if spec.inverted:
+        fields["inverted"] = (
+            bool | None,
+            Field(default=None, description="True turns this rule into a denial."),
+        )
+    return create_model(
+        f"permission_{subject}".replace("-", "_"),
+        __config__=ConfigDict(extra="forbid"),
+        **fields,
+    )
+
+
+_MODELS = tuple(_subject_model(name, spec) for name, spec in sorted(PERMISSION_SUBJECTS.items()))
+
+PermissionInput = Annotated[Union[_MODELS], Field(discriminator="subject")]  # type: ignore[valid-type]
+
+_ADAPTER: TypeAdapter[list[PermissionInput]] = TypeAdapter(list[PermissionInput])
+
+
+def validate_permissions(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate permission entries and return API-ready dicts.
+
+    Unset optional fields are dropped so Infisical never receives an explicit
+    null where it expects an absent key.
+    """
+    for entry in raw:
+        subject = entry.get("subject") if isinstance(entry, dict) else None
+        if subject is not None and subject not in PERMISSION_SUBJECTS:
+            raise PermissionValidationError(
+                f"Unknown permission subject {subject!r}. "
+                "Call describe-permission-subjects to list the valid subjects."
+            )
+    try:
+        validated = _ADAPTER.validate_python(raw)
+    except ValidationError as exc:
+        raise PermissionValidationError(str(exc)) from None
+    return [model.model_dump(exclude_none=True) for model in validated]
+
+
+def describe_subjects(subject: str | None = None) -> dict[str, Any]:
+    """Catalog data for the describe-permission-subjects tool."""
+    if subject is not None and subject not in PERMISSION_SUBJECTS:
+        raise PermissionValidationError(
+            f"Unknown permission subject {subject!r}. "
+            f"Valid subjects: {', '.join(sorted(PERMISSION_SUBJECTS))}"
+        )
+    names = [subject] if subject else sorted(PERMISSION_SUBJECTS)
+    return {
+        "subjects": {
+            name: {
+                "actions": list(PERMISSION_SUBJECTS[name].actions),
+                "conditions": {
+                    key: list(operators)
+                    for key, operators in PERMISSION_SUBJECTS[name].conditions.items()
+                },
+                "supportsConditions": bool(PERMISSION_SUBJECTS[name].conditions),
+                "supportsInverted": PERMISSION_SUBJECTS[name].inverted,
+            }
+            for name in names
+        },
+        "operators": OPERATOR_HELP,
+    }
