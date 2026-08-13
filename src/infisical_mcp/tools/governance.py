@@ -6,9 +6,29 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
+from ..permissions import validate_permissions
 from ..registry import ToolRegistry
 
 TEMPLATES = "/api/v1/project-templates"
+
+
+def _validate_template_roles(roles: list[dict[str, Any]] | None) -> list[dict[str, Any]] | None:
+    """Validate a template's role permissions the way project roles are validated.
+
+    A template's roles carry the same permission shape as a project role, so an
+    invalid rule should be rejected here too rather than forwarded. Without this the
+    same malformed entry is caught pre-flight by create-project-role and silently
+    accepted by create-project-template.
+    """
+    if roles is None:
+        return None
+    validated = []
+    for role in roles:
+        entry = dict(role)
+        if "permissions" in entry:
+            entry["permissions"] = validate_permissions(entry["permissions"])
+        validated.append(entry)
+    return validated
 
 
 def register(registry: ToolRegistry) -> None:
@@ -35,7 +55,7 @@ def register(registry: ToolRegistry) -> None:
         startDate: Annotated[str | None, Field(description="ISO 8601 timestamp.")] = None,
         endDate: Annotated[str | None, Field(description="ISO 8601 timestamp.")] = None,
         limit: Annotated[
-            int, Field(description="Page size. Keep small; log entries are verbose.")
+            int, Field(ge=1, le=100, description="Page size, 1-100. Keep small; log entries are verbose.")
         ] = 20,
         offset: int = 0,
     ) -> dict[str, Any]:
@@ -110,7 +130,7 @@ def register(registry: ToolRegistry) -> None:
                 "name": name,
                 "type": type,
                 "description": description,
-                "roles": roles,
+                "roles": _validate_template_roles(roles),
                 "environments": environments,
             },
         )
@@ -136,7 +156,7 @@ def register(registry: ToolRegistry) -> None:
             json={
                 "name": name,
                 "description": description,
-                "roles": roles,
+                "roles": _validate_template_roles(roles),
                 "environments": environments,
             },
         )
