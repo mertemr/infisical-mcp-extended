@@ -131,6 +131,11 @@ async def test_list_environments_returns_only_the_environment_list():
 
 @respx.mock
 async def test_create_environment_posts_name_slug_and_position():
+    respx.get(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(
+            200, json={"project": {"environments": [{"slug": "dev", "position": 1}]}}
+        )
+    )
     route = respx.post(f"{HOST}/api/v1/projects/p1/environments").mock(
         return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
     )
@@ -140,6 +145,54 @@ async def test_create_environment_posts_name_slug_and_position():
     )
     body = json.loads(route.calls[0].request.content)
     assert body == {"name": "Staging", "slug": "staging", "position": 2}
+
+
+@respx.mock
+async def test_create_environment_refuses_a_taken_position_before_creating():
+    respx.get(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "project": {
+                    "environments": [
+                        {"slug": "dev", "position": 1},
+                        {"slug": "prod", "position": 2},
+                    ]
+                }
+            },
+        )
+    )
+    creation = respx.post(f"{HOST}/api/v1/projects/p1/environments").mock(
+        return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
+    )
+    registry = make_registry()
+    result = await tool(registry, "create-environment")(
+        projectId="p1", name="Staging", slug="staging", position=2
+    )
+
+    assert "prod" in result["error"]["message"]
+    assert "position=3" in result["error"]["message"]
+    assert creation.call_count == 0
+
+
+@respx.mock
+async def test_create_environment_without_position_skips_the_lookup():
+    lookup = respx.get(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(200, json={"project": {"environments": []}})
+    )
+    route = respx.post(f"{HOST}/api/v1/projects/p1/environments").mock(
+        return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "create-environment")(
+        projectId="p1", name="Staging", slug="staging"
+    )
+
+    assert lookup.call_count == 0
+    assert json.loads(route.calls[0].request.content) == {
+        "name": "Staging",
+        "slug": "staging",
+    }
 
 
 @respx.mock

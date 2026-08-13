@@ -12,6 +12,12 @@ from ..registry import ToolRegistry
 def register(registry: ToolRegistry) -> None:
     client = registry.client
 
+    async def _environments(projectId: str) -> list[dict[str, Any]]:
+        """The project's environments, as Infisical embeds them in the project payload."""
+        project = await client.request("GET", f"/api/v1/projects/{projectId}")
+        payload = project.get("project", project) if isinstance(project, dict) else {}
+        return payload.get("environments") or []
+
     @registry.tool(
         name="list-environments",
         toolset="core",
@@ -20,25 +26,53 @@ def register(registry: ToolRegistry) -> None:
     )
     async def list_environments(projectId: str) -> dict[str, Any]:
         """List a project's environments with their ids, names, slugs and order."""
-        project = await client.request("GET", f"/api/v1/projects/{projectId}")
-        payload = project.get("project", project) if isinstance(project, dict) else {}
-        return {"environments": payload.get("environments", [])}
+        return {"environments": await _environments(projectId)}
 
     @registry.tool(
         name="create-environment",
         toolset="core",
         min_mode="write",
-        endpoints=(("POST", "/api/v1/projects/{projectId}/environments"),),
+        endpoints=(
+            ("POST", "/api/v1/projects/{projectId}/environments"),
+            ("GET", "/api/v1/projects/{projectId}"),
+        ),
     )
     async def create_environment(
         projectId: str,
         name: str,
         slug: Annotated[str, Field(description="Used in API calls, e.g. 'prod'.")],
         position: Annotated[
-            int | None, Field(description="Display order; 1 is first.")
+            int | None,
+            Field(
+                description=(
+                    "Display order; 1 is first. Must not collide with an existing "
+                    "environment's position — omit it to append at the end."
+                )
+            ),
         ] = None,
     ) -> dict[str, Any]:
-        """Create an environment in a project."""
+        """Create a new environment in an Infisical project.
+
+        Omit `position` to append the environment after the existing ones. If you
+        pass a `position` that another environment already holds, the call is
+        refused before anything is created and the message names the conflict and
+        the next free slot — Infisical does not renumber the others for you, and
+        two environments sharing a position give an unstable display order.
+        """
+        if position is not None:
+            taken = {
+                env.get("position"): env.get("slug") or env.get("name")
+                for env in await _environments(projectId)
+                if isinstance(env, dict)
+            }
+            if position in taken:
+                free = max((p for p in taken if isinstance(p, int)), default=0) + 1
+                raise ValueError(
+                    f"position {position} is already held by environment "
+                    f"{taken[position]!r}. Pass position={free} to append at the end, "
+                    "omit position entirely, or move the existing environment first "
+                    "with update-environment."
+                )
         return await client.request(
             "POST",
             f"/api/v1/projects/{projectId}/environments",
@@ -58,9 +92,14 @@ def register(registry: ToolRegistry) -> None:
         slug: str | None = None,
         position: int | None = None,
     ) -> dict[str, Any]:
-        """Rename an environment, change its slug, or move it in the display order.
+        """Rename an environment, change its slug, or reorder it in an Infisical project.
 
-        Changing a slug breaks anything referencing the old one.
+        Updates one existing environment's name, slug or display position. Only the
+        fields you pass change; the rest are left alone.
+
+        Changing `slug` is the risky one: every secret reference, secret sync, CI
+        variable and script that names the old slug breaks immediately. Prefer
+        changing `name` when you only want a nicer label.
         """
         return await client.request(
             "PATCH",
@@ -75,7 +114,16 @@ def register(registry: ToolRegistry) -> None:
         endpoints=(("DELETE", "/api/v1/projects/{projectId}/environments/{id}"),),
     )
     async def delete_environment(projectId: str, id: str) -> dict[str, Any]:
-        """Delete an environment and every secret in it. This cannot be undone."""
+        """Delete an environment and every secret it holds from an Infisical project.
+
+        Removes one environment permanently, together with its secrets, folders and
+        secret imports. This cannot be undone.
+
+        Anything reading that environment slug — a secret sync, a CI pipeline, an
+        application at boot — starts failing as soon as it is gone. Call
+        list-environments first to confirm you have the right `id`, which is the
+        environment's id and not its slug.
+        """
         return await client.request(
             "DELETE", f"/api/v1/projects/{projectId}/environments/{id}"
         )
