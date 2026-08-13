@@ -74,6 +74,9 @@ def sample(schema: dict[str, Any], name: str) -> Any:
     if kind == "boolean":
         return False
     if kind == "array":
+        # Coupled to the argument name, not the schema: a bare [] satisfies
+        # the array type but fails permission validation. Any other
+        # required array argument still synthesises as [].
         if name == "permissions":
             return [{"subject": "role", "action": "read"}]
         return []
@@ -116,7 +119,12 @@ def test_the_full_surface_is_registered_in_admin_mode():
     assert len(set(registry.registered_names())) == len(registry.registered_names())
 
 
-@pytest.mark.parametrize("tool_name", sorted({s.name for s in full_registry().specs}))
+# Computed once at collection; each test still builds its own registry
+# below so respx and client state never leak between tool invocations.
+_ALL_TOOL_NAMES = sorted({s.name for s in full_registry().specs})
+
+
+@pytest.mark.parametrize("tool_name", _ALL_TOOL_NAMES)
 async def test_required_fields_are_sent(tool_name):
     if tool_name in BRANCHING_TOOLS:
         pytest.skip("branching tool, covered by its own module test")

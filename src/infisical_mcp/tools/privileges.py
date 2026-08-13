@@ -106,8 +106,16 @@ def register(registry: ToolRegistry) -> None:
         slug: str,
         permissions: Annotated[list[dict[str, Any]], Field(description=PERMISSIONS_ARG_DESCRIPTION)],
         isTemporary: Annotated[
-            bool, Field(description="True grants time-boxed access that expires.")
-        ] = False,
+            bool,
+            Field(
+                description=(
+                    "True grants time-boxed access that expires. No default: "
+                    "an existing temporary window is not preserved unless "
+                    "restated here, so guessing False would silently make it "
+                    "permanent."
+                )
+            ),
+        ],
         temporaryRange: Annotated[
             str | None, Field(description="TTL such as '1h' or '1d'. Required when isTemporary.")
         ] = None,
@@ -120,7 +128,9 @@ def register(registry: ToolRegistry) -> None:
 
         Infisical's API requires the full privilege on every update. Read it
         first with list-identity-privileges, then resend slug, the merged
-        permission list, and the access window.
+        permission list, and the access window (isTemporary and, if true,
+        temporaryRange/temporaryAccessStartTime) so a rename cannot silently
+        drop an existing time-boxed grant.
         """
         return await client.request(
             "PATCH",

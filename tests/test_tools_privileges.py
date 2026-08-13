@@ -1,6 +1,7 @@
 import json
 
 import httpx
+import pytest
 import respx
 
 from infisical_mcp.client import InfisicalClient
@@ -144,6 +145,7 @@ async def test_update_sends_slug_permissions_and_type():
         id="pr1",
         slug="new-slug",
         permissions=[{"subject": "secrets", "action": "read"}],
+        isTemporary=False,
     )
 
     body = json.loads(route.calls[0].request.content)
@@ -152,8 +154,23 @@ async def test_update_sends_slug_permissions_and_type():
     assert body["type"] == {"isTemporary": False}
 
 
+async def test_update_without_is_temporary_is_rejected():
+    """isTemporary has no default: a caller renaming a privilege must
+    restate the access window, or a prior temporary grant would be
+    silently overwritten with 'permanent' by a guessed default."""
+    registry = make_registry()
+    with pytest.raises(TypeError):
+        await tool(registry, "update-identity-privilege")(
+            id="pr1",
+            slug="new-slug",
+            permissions=[{"subject": "secrets", "action": "read"}],
+        )
+
+
 @respx.mock
-async def test_update_with_temporary_access_assembles_type_object():
+async def test_update_with_temporary_access_preserves_the_window_on_rename():
+    """A rename (slug + permissions) combined with the existing temporary
+    window must resend that window verbatim, not fall back to permanent."""
     route = respx.patch(f"{HOST}{BASE}/pr1").mock(
         return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
     )
@@ -204,6 +221,7 @@ async def test_update_with_invalid_permission_is_rejected_before_the_request():
         id="pr1",
         slug="new-slug",
         permissions=[{"subject": "secrets", "action": "rotate-secrets"}],
+        isTemporary=False,
     )
     assert "error" in result
     assert route.call_count == 0
