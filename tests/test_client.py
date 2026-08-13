@@ -208,3 +208,51 @@ async def test_a_transport_failure_surfaces_as_an_error_without_leaking_the_requ
     rendered = str(excinfo.value) + repr(excinfo.value.as_dict())
     assert "st.abc" not in rendered
     assert "Bearer" not in rendered
+    # The original httpx.HTTPError (and its .request, which carries the
+    # Authorization header) must not be reachable via exception chaining.
+    assert excinfo.value.__cause__ is None
+    assert excinfo.value.__context__ is None
+
+
+@respx.mock
+async def test_a_transport_failure_during_renewal_surfaces_the_original_401():
+    respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
+        return_value=httpx.Response(200, json={"accessToken": "st.old"})
+    )
+    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(
+        side_effect=httpx.ConnectError("boom")
+    )
+    listing = respx.get(f"{HOST}/api/v1/projects").mock(
+        return_value=httpx.Response(401, json={"message": "expired"})
+    )
+    client = InfisicalClient(universal_config())
+    with pytest.raises(InfisicalError) as excinfo:
+        await client.request("GET", "/api/v1/projects")
+    await client.aclose()
+
+    assert excinfo.value.status == 401
+    assert renew.call_count == 1
+    # Renewal itself failed, so no retry is attempted against the listing
+    # endpoint: one send, one renewal attempt, no third HTTP call.
+    assert listing.call_count == 1
+
+
+@respx.mock
+async def test_a_renewal_response_missing_access_token_surfaces_the_original_401():
+    respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
+        return_value=httpx.Response(200, json={"accessToken": "st.old"})
+    )
+    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(
+        return_value=httpx.Response(200, json={"message": "ok"})
+    )
+    listing = respx.get(f"{HOST}/api/v1/projects").mock(
+        return_value=httpx.Response(401, json={"message": "expired"})
+    )
+    client = InfisicalClient(universal_config())
+    with pytest.raises(InfisicalError) as excinfo:
+        await client.request("GET", "/api/v1/projects")
+    await client.aclose()
+
+    assert excinfo.value.status == 401
+    assert renew.call_count == 1
+    assert listing.call_count == 1

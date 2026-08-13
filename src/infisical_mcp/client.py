@@ -76,7 +76,7 @@ def _parse_access_token(response: httpx.Response) -> str | None:
     if not isinstance(body, dict):
         return None
     token = body.get("accessToken")
-    return token if isinstance(token, str) else None
+    return token if isinstance(token, str) and token else None
 
 
 def _transport_error(exc: httpx.HTTPError) -> InfisicalError:
@@ -101,6 +101,11 @@ class InfisicalClient:
     async def _ensure_token(self) -> str:
         if self._token is not None:
             return self._token
+        # Build the InfisicalError inside the except block, but raise it only
+        # after leaving the try/except — raising while still handling `exc`
+        # would attach it as __context__, and `exc.request` carries the
+        # clientSecret body we're trying not to leak.
+        transport_error: InfisicalError | None = None
         try:
             response = await self._http.post(
                 self._url(LOGIN_PATH),
@@ -110,7 +115,9 @@ class InfisicalClient:
                 },
             )
         except httpx.HTTPError as exc:
-            raise _transport_error(exc) from None
+            transport_error = _transport_error(exc)
+        if transport_error is not None:
+            raise transport_error
         if response.status_code >= 400:
             raise _extract_error(response)
         token = _parse_access_token(response)
@@ -179,8 +186,12 @@ class InfisicalClient:
         clean_json = (
             None if json is None else {k: v for k, v in json.items() if v is not None}
         )
+        # Same __context__ concern as _ensure_token: raise after the except
+        # block has exited so `exc` (and its Authorization header) is never
+        # attached to the raised InfisicalError.
+        transport_error: InfisicalError | None = None
         try:
-            return await self._http.request(
+            response = await self._http.request(
                 method,
                 self._url(path),
                 headers={"Authorization": f"Bearer {token}"},
@@ -188,4 +199,7 @@ class InfisicalClient:
                 json=clean_json,
             )
         except httpx.HTTPError as exc:
-            raise _transport_error(exc) from None
+            transport_error = _transport_error(exc)
+        if transport_error is not None:
+            raise transport_error
+        return response
