@@ -109,3 +109,15 @@ def test_the_permission_union_is_not_part_of_the_public_surface():
     import infisical_mcp.permissions as perms
 
     assert not hasattr(perms, "PermissionInput")
+
+
+def test_secrets_carries_the_legacy_read_note():
+    described = describe_subjects("secrets")["subjects"]["secrets"]
+    legacy = described["legacyActions"]["read"]
+    assert legacy["supersededBy"] == ["describeSecret", "readValue"]
+    assert "describeSecret" in legacy["note"] and "readValue" in legacy["note"]
+
+
+def test_subjects_without_a_legacy_action_have_no_note():
+    described = describe_subjects("role")["subjects"]["role"]
+    assert "legacyActions" not in described

@@ -30,11 +30,19 @@ def register(registry: ToolRegistry) -> None:
             Field(default=None, description="Limit the answer to one subject, e.g. 'secrets'."),
         ] = None,
     ) -> dict[str, Any]:
-        """List every permission subject with its valid actions, condition keys and
-        operators, and whether it supports inverted (deny) rules.
+        """List the permission subjects, actions, condition keys and operators
+        available for Infisical project roles.
 
-        Read this before writing permissions for create-project-role or
-        update-project-role. Actions and condition keys differ per subject.
+        Returns every subject with its valid actions, the condition keys it accepts
+        and the operators valid per key, and whether it supports inverted (deny)
+        rules. A subject with a superseded action also carries a `legacyActions`
+        entry explaining what to use instead — `secrets.read`, for instance, is
+        equivalent to granting both `describeSecret` and `readValue`, so it exposes
+        values and is the wrong choice for a metadata-only role.
+
+        Read this before writing permissions for create-project-role,
+        update-project-role or create-identity-privilege. Actions, condition keys
+        and operators all differ per subject.
         """
         return describe_subjects(subject)
 
@@ -73,11 +81,17 @@ def register(registry: ToolRegistry) -> None:
         permissions: Annotated[list[dict[str, Any]], PERMISSIONS_FIELD],
         description: str | None = None,
     ) -> dict[str, Any]:
-        """Create a project role with fine-grained permissions.
+        """Create a custom project role with fine-grained permissions in Infisical.
 
-        Conditions narrow a rule to matching resources, for example restricting
-        'secrets' to environment prod and secretPath /app/**. Setting inverted
-        to true turns a rule into a denial.
+        Defines a new named role inside one project: which resources (subjects) it
+        covers, which actions it allows on each, and optional conditions narrowing a
+        rule to matching resources — for example restricting `secrets` to
+        `environment` prod and `secretPath` /app/**. Setting `inverted` on a rule
+        turns it into a denial.
+
+        Call describe-permission-subjects first. Valid actions, condition keys and
+        operators differ per subject, and an invalid combination is rejected before
+        the request goes out.
         """
         return await client.request(
             "POST",
@@ -104,12 +118,16 @@ def register(registry: ToolRegistry) -> None:
         description: str | None = None,
         permissions: Annotated[list[dict[str, Any]] | None, PERMISSIONS_FIELD] = None,
     ) -> dict[str, Any]:
-        """Update a project role.
+        """Update an existing project role's permissions, name, slug or description.
 
-        Supplying permissions REPLACES the role's entire permission list — it is
-        not a merge. To add one rule, call get-project-role first, append to the
-        list you get back, and send the whole list. Omit permissions entirely to
-        change only the name, slug or description.
+        Modifies one custom role in place, identified by `roleId`.
+
+        Supplying `permissions` REPLACES the role's entire permission list — it is
+        not a merge. To add a single rule, call get-project-role first, append to the
+        list it returns, and send the whole list back. Sending a partial list silently
+        strips every rule you left out, revoking access from everyone holding the role.
+
+        Omit `permissions` entirely to change only the name, slug or description.
         """
         body: dict[str, Any] = {"slug": slug, "name": name, "description": description}
         if permissions is not None:
