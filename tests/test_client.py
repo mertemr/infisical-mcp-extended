@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import pytest
 import respx
@@ -256,3 +257,28 @@ async def test_a_renewal_response_missing_access_token_surfaces_the_original_401
     assert excinfo.value.status == 401
     assert renew.call_count == 1
     assert listing.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "encoded",
+    ["/api/v1/%2e%2e/etc/passwd", "/api/v1/projects/%2E%2E/secret", "/api/v1%2fadmin"],
+)
+def test_validate_path_rejects_percent_encoded_traversal(encoded):
+    """httpx forwards the encoded form untouched, so the plain '..' check misses it."""
+    with pytest.raises(ValueError):
+        validate_path(encoded)
+
+
+@respx.mock
+async def test_concurrent_first_calls_log_in_only_once():
+    login = respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
+        return_value=httpx.Response(200, json={"accessToken": "st.fresh"})
+    )
+    respx.get(f"{HOST}/api/v1/projects").mock(
+        return_value=httpx.Response(200, json={"projects": []})
+    )
+    client = InfisicalClient(universal_config())
+    await asyncio.gather(*(client.request("GET", "/api/v1/projects") for _ in range(5)))
+    await client.aclose()
+
+    assert login.call_count == 1

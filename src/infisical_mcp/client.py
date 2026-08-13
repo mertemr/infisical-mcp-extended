@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
@@ -47,6 +48,12 @@ def validate_path(path: str) -> None:
         raise ValueError(f"Path must start with '/api/', got {path!r}")
     if ".." in path.split("/"):
         raise ValueError(f"Path traversal is not allowed, got {path!r}")
+    # A traversal segment survives percent-encoding, and httpx forwards the encoded
+    # form untouched, so the plain check above would let %2e%2e through.
+    if "%2e" in path.lower() or "%2f" in path.lower():
+        raise ValueError(
+            f"Percent-encoded path separators or traversal are not allowed, got {path!r}"
+        )
 
 
 def _extract_error(response: httpx.Response) -> InfisicalError:
@@ -91,6 +98,10 @@ class InfisicalClient:
         self._token: str | None = (
             config.token if config.auth_method == "access-token" else None
         )
+        # Without this, two coroutines racing the first call both see `_token is
+        # None` and both POST the login endpoint, burning an extra auth round trip
+        # and an extra audit-log entry per race.
+        self._auth_lock = asyncio.Lock()
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -101,6 +112,13 @@ class InfisicalClient:
     async def _ensure_token(self) -> str:
         if self._token is not None:
             return self._token
+        async with self._auth_lock:
+            # Re-check inside the lock: whoever held it may have logged in already.
+            if self._token is not None:
+                return self._token
+            return await self._login()
+
+    async def _login(self) -> str:
         # Build the InfisicalError inside the except block, but raise it only
         # after leaving the try/except — raising while still handling `exc`
         # would attach it as __context__, and `exc.request` carries the
