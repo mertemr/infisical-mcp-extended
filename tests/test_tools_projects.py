@@ -37,6 +37,7 @@ def test_destructive_project_tools_need_admin_mode():
     assert "create-environment" in names
     assert "update-project" not in names
     assert "delete-project" not in names
+    assert "update-environment" not in names
     assert "delete-environment" not in names
 
 
@@ -61,6 +62,17 @@ async def test_list_projects_omits_the_filter_when_all_is_requested():
 
 
 @respx.mock
+async def test_get_project_fetches_a_single_project():
+    route = respx.get(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(200, json={"project": {"id": "p1", "name": "Billing"}})
+    )
+    registry = make_registry()
+    result = await tool(registry, "get-project")(projectId="p1")
+    assert route.call_count == 1
+    assert result == {"project": {"id": "p1", "name": "Billing"}}
+
+
+@respx.mock
 async def test_create_project_maps_description_to_the_api_field():
     route = respx.post(f"{HOST}/api/v1/projects").mock(
         return_value=httpx.Response(200, json={"project": {"id": "p1"}})
@@ -71,7 +83,11 @@ async def test_create_project_maps_description_to_the_api_field():
     )
     body = json.loads(route.calls[0].request.content)
     assert body["projectName"] == "Billing"
+    assert body["type"] == "secret-manager"
     assert body["projectDescription"] == "money"
+    assert "slug" not in body
+    assert "template" not in body
+    assert "kmsKeyId" not in body
 
 
 @respx.mock
@@ -83,6 +99,16 @@ async def test_update_project_sends_only_supplied_settings():
     await tool(registry, "update-project")(projectId="p1", hasDeleteProtection=True)
     body = json.loads(route.calls[0].request.content)
     assert body == {"hasDeleteProtection": True}
+
+
+@respx.mock
+async def test_delete_project_destroys_the_project():
+    route = respx.delete(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(200, json={"project": {"id": "p1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "delete-project")(projectId="p1")
+    assert route.call_count == 1
 
 
 @respx.mock
@@ -123,7 +149,8 @@ async def test_update_environment_uses_the_environment_id_path():
     )
     registry = make_registry()
     await tool(registry, "update-environment")(projectId="p1", id="e1", position=1)
-    assert route.call_count == 1
+    body = json.loads(route.calls[0].request.content)
+    assert body == {"position": 1}
 
 
 @respx.mock
