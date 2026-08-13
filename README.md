@@ -57,7 +57,27 @@ Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
 | `INFISICAL_HOST_URL` | `https://app.infisical.com` | self-hosted base URL |
 | `INFISICAL_MCP_MODE` | `write` | `read-only`, `write` or `admin` |
 | `INFISICAL_MCP_TOOLSETS` | `core,secrets` | any of `core`, `secrets`, `syncs`, `governance` |
-| `INFISICAL_REDACT_SECRET_VALUES` | `false` | mask secret values in responses |
+| `INFISICAL_REDACT_SECRET_VALUES` | `false` | mask secret values in responses — see below |
+
+### What redaction covers
+
+With `INFISICAL_REDACT_SECRET_VALUES=true`:
+
+- **Secret reads** (`list-secrets`, `get-secret`) mask the `secretValue` of every
+  secret and of every secret reached through an import. Keys, paths, tags,
+  comments and metadata are left intact, so the model can still reason about
+  what exists without seeing values.
+- **Dynamic-secret leases** (`create-dynamic-secret-lease`) mask the whole `data`
+  and `config` containers. A lease's credential keys are provider-specific — a
+  postgres lease returns a username and password, an AWS one an access key pair —
+  so there is no single scalar key to match on. Lease metadata (`id`, `expireAt`,
+  `status`) survives.
+
+It does **not** touch anything else. Notably, `infisical-api-request` responses
+are returned verbatim: it can reach any endpoint, so there is no reliable shape to
+mask, and a caller reading secrets through the escape hatch gets them in the
+clear. Redaction is a guard against values drifting into a transcript by accident,
+not a containment boundary.
 
 ### Modes
 

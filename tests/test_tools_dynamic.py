@@ -67,14 +67,22 @@ async def test_create_passes_the_provider_object_through():
 async def test_a_lease_response_is_redacted_when_redaction_is_on():
     route = respx.post(f"{HOST}/api/v1/dynamic-secrets/leases").mock(
         return_value=httpx.Response(
-            200, json={"lease": {"id": "l1"}, "data": {"secretValue": "pw"}}
+            200,
+            json={
+                "lease": {"id": "l1", "expireAt": "2026-01-01"},
+                "data": {"DB_USERNAME": "svc", "DB_PASSWORD": "hunter2"},
+            },
         )
     )
     registry = make_registry(INFISICAL_REDACT_SECRET_VALUES="true")
     result = await tool(registry, "create-dynamic-secret-lease")(
         projectSlug="billing", environmentSlug="prod", dynamicSecretName="pg-readonly"
     )
-    assert result["data"]["secretValue"] == "[REDACTED]"
+    # The whole container is masked: a lease's keys are provider-specific, so there
+    # is no scalar `secretValue` to match on and a per-key mask would miss them.
+    assert result["data"] == "[REDACTED]"
+    assert result["lease"]["id"] == "l1", "lease metadata must survive redaction"
+    assert result["lease"]["expireAt"] == "2026-01-01"
     body = json.loads(route.calls[0].request.content)
     assert body["projectSlug"] == "billing"
     assert "projectId" not in body
