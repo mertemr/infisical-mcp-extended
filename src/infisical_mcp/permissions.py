@@ -112,6 +112,17 @@ _PermissionEntry = Annotated[Union[_MODELS], Field(discriminator="subject")]  # 
 _ADAPTER: TypeAdapter[list[_PermissionEntry]] = TypeAdapter(list[_PermissionEntry])
 
 
+def dump_permissions(permissions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate a tool's raw `permissions` argument and return API-ready dicts.
+
+    Tools declare `permissions: list[dict[str, Any]]` (see the module
+    docstring), so every entry is already a plain dict by the time it gets
+    here — this is the one call site every tool module should use instead of
+    calling `validate_permissions` directly.
+    """
+    return validate_permissions(permissions)
+
+
 def validate_permissions(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Validate permission entries and return API-ready dicts.
 

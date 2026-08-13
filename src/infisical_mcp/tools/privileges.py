@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from ..permissions import PERMISSIONS_ARG_DESCRIPTION, validate_permissions
+from ..permissions import PERMISSIONS_ARG_DESCRIPTION, dump_permissions
 from ..registry import ToolRegistry
 
 BASE = "/api/v2/identity-project-additional-privilege"
@@ -31,12 +31,6 @@ def _build_type(
         "temporaryRange": temporary_range,
         "temporaryAccessStartTime": temporary_access_start_time,
     }
-
-
-def _dump(permissions: list[Any]) -> list[dict[str, Any]]:
-    return validate_permissions(
-        [p if isinstance(p, dict) else p.model_dump(exclude_none=True) for p in permissions]
-    )
 
 
 def register(registry: ToolRegistry) -> None:
@@ -90,7 +84,7 @@ def register(registry: ToolRegistry) -> None:
                 "projectId": projectId,
                 "identityId": identityId,
                 "slug": slug,
-                "permissions": _dump(permissions),
+                "permissions": dump_permissions(permissions),
                 "type": _build_type(isTemporary, temporaryRange, temporaryAccessStartTime),
             },
         )
@@ -137,7 +131,7 @@ def register(registry: ToolRegistry) -> None:
             f"{BASE}/{id}",
             json={
                 "slug": slug,
-                "permissions": _dump(permissions),
+                "permissions": dump_permissions(permissions),
                 "type": _build_type(isTemporary, temporaryRange, temporaryAccessStartTime),
             },
         )

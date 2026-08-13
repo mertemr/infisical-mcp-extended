@@ -9,7 +9,7 @@ from pydantic import Field
 from ..permissions import (
     PERMISSIONS_ARG_DESCRIPTION,
     describe_subjects,
-    validate_permissions,
+    dump_permissions,
 )
 from ..registry import ToolRegistry
 
@@ -86,9 +86,7 @@ def register(registry: ToolRegistry) -> None:
                 "slug": slug,
                 "name": name,
                 "description": description,
-                "permissions": validate_permissions(
-                    [p if isinstance(p, dict) else p.model_dump(exclude_none=True) for p in permissions]
-                ),
+                "permissions": dump_permissions(permissions),
             },
         )
 
@@ -115,9 +113,7 @@ def register(registry: ToolRegistry) -> None:
         """
         body: dict[str, Any] = {"slug": slug, "name": name, "description": description}
         if permissions is not None:
-            body["permissions"] = validate_permissions(
-                [p if isinstance(p, dict) else p.model_dump(exclude_none=True) for p in permissions]
-            )
+            body["permissions"] = dump_permissions(permissions)
         return await client.request(
             "PATCH", f"/api/v1/projects/{projectId}/roles/{roleId}", json=body
         )
