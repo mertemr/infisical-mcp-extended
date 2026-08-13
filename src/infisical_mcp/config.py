@@ -75,6 +75,11 @@ class Config:
             toolsets = frozenset({"core", "secrets"})
         else:
             names = {part.strip() for part in raw_toolsets.split(",") if part.strip()}
+            if not names:
+                raise ConfigError(
+                    f"INFISICAL_MCP_TOOLSETS has no usable entries, got {raw_toolsets!r}. "
+                    f"Valid toolsets: {', '.join(TOOLSETS)}"
+                )
             unknown = sorted(names - set(TOOLSETS))
             if unknown:
                 raise ConfigError(

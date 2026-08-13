@@ -55,6 +55,11 @@ def test_unknown_toolset_is_rejected():
         Config.from_env(base_env(INFISICAL_MCP_TOOLSETS="core,wombats"))
 
 
+def test_all_separator_toolsets_are_rejected_not_silently_emptied():
+    with pytest.raises(ConfigError, match="INFISICAL_MCP_TOOLSETS"):
+        Config.from_env(base_env(INFISICAL_MCP_TOOLSETS=" , , "))
+
+
 def test_toolsets_are_trimmed_and_deduped():
     cfg = Config.from_env(base_env(INFISICAL_MCP_TOOLSETS=" core , secrets ,core "))
     assert cfg.toolsets == frozenset({"core", "secrets"})
