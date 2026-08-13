@@ -59,11 +59,13 @@ async def test_create_passes_the_provider_object_through():
     body = json.loads(route.calls[0].request.content)
     assert body["provider"]["type"] == "postgres"
     assert body["defaultTTL"] == "1h"
+    assert body["projectSlug"] == "billing"
+    assert "projectId" not in body
 
 
 @respx.mock
 async def test_a_lease_response_is_redacted_when_redaction_is_on():
-    respx.post(f"{HOST}/api/v1/dynamic-secrets/leases").mock(
+    route = respx.post(f"{HOST}/api/v1/dynamic-secrets/leases").mock(
         return_value=httpx.Response(
             200, json={"lease": {"id": "l1"}, "data": {"secretValue": "pw"}}
         )
@@ -73,6 +75,9 @@ async def test_a_lease_response_is_redacted_when_redaction_is_on():
         projectSlug="billing", environmentSlug="prod", dynamicSecretName="pg-readonly"
     )
     assert result["data"]["secretValue"] == "[REDACTED]"
+    body = json.loads(route.calls[0].request.content)
+    assert body["projectSlug"] == "billing"
+    assert "projectId" not in body
 
 
 @respx.mock
@@ -85,6 +90,9 @@ async def test_revoking_a_lease_uses_the_lease_id_path():
         projectSlug="billing", environmentSlug="prod", leaseId="l1"
     )
     assert route.call_count == 1
+    body = json.loads(route.calls[0].request.content)
+    assert body["projectSlug"] == "billing"
+    assert "projectId" not in body
 
 
 @respx.mock
