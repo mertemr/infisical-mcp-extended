@@ -7,6 +7,11 @@ permissions.
 It is a drop-in replacement for the official `@infisical/mcp` server — same
 tool names, same environment variables — with roughly six times the surface.
 
+**One deliberate exception.** `invite-members-to-project` grants project
+access, so it is gated at `admin` mode rather than the default `write`. It is
+the only original tool whose availability changes. Setting
+`INFISICAL_MCP_MODE=admin` restores the original behaviour exactly.
+
 ## Install
 
 Requires [uv](https://docs.astral.sh/uv/). No clone needed:
