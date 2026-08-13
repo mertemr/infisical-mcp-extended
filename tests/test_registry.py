@@ -84,7 +84,9 @@ async def test_value_errors_become_error_payloads():
         raise ValueError("Path must start with '/api/'")
 
     result = await bad_input()
-    assert "/api/" in result["error"]["message"]
+    assert result == {
+        "error": {"status": 0, "message": "Path must start with '/api/'", "requestId": None}
+    }
 
 
 def test_duplicate_tool_names_are_rejected():

@@ -70,7 +70,7 @@ class ToolRegistry:
                 except InfisicalError as exc:
                     return exc.as_dict()
                 except ValueError as exc:
-                    return {"error": {"message": str(exc)}}
+                    return {"error": {"status": 0, "message": str(exc), "requestId": None}}
 
             if self.config.is_enabled(toolset, min_mode):
                 self.mcp.add_tool(
