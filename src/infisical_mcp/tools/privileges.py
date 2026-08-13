@@ -103,25 +103,34 @@ def register(registry: ToolRegistry) -> None:
     )
     async def update_identity_privilege(
         id: str,
-        slug: str | None = None,
-        permissions: Annotated[list[dict[str, Any]] | None, Field(default=None)] = None,
-        isTemporary: bool | None = None,
-        temporaryRange: str | None = None,
-        temporaryAccessStartTime: str | None = None,
+        slug: str,
+        permissions: Annotated[list[dict[str, Any]], Field(description=PERMISSIONS_ARG_DESCRIPTION)],
+        isTemporary: Annotated[
+            bool, Field(description="True grants time-boxed access that expires.")
+        ] = False,
+        temporaryRange: Annotated[
+            str | None, Field(description="TTL such as '1h' or '1d'. Required when isTemporary.")
+        ] = None,
+        temporaryAccessStartTime: Annotated[
+            str | None,
+            Field(description="ISO 8601 start time. Required when isTemporary."),
+        ] = None,
     ) -> dict[str, Any]:
         """Update an identity's additional privilege.
 
-        Supplying permissions REPLACES the privilege's whole permission list.
-        Supplying isTemporary rewrites the access window.
+        Infisical's API requires the full privilege on every update. Read it
+        first with list-identity-privileges, then resend slug, the merged
+        permission list, and the access window.
         """
-        body: dict[str, Any] = {"slug": slug}
-        if permissions is not None:
-            body["permissions"] = _dump(permissions)
-        if isTemporary is not None:
-            body["type"] = _build_type(
-                isTemporary, temporaryRange, temporaryAccessStartTime
-            )
-        return await client.request("PATCH", f"{BASE}/{id}", json=body)
+        return await client.request(
+            "PATCH",
+            f"{BASE}/{id}",
+            json={
+                "slug": slug,
+                "permissions": _dump(permissions),
+                "type": _build_type(isTemporary, temporaryRange, temporaryAccessStartTime),
+            },
+        )
 
     @registry.tool(
         name="delete-identity-privilege",
