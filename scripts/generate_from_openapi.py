@@ -75,29 +75,55 @@ def _condition_operators(node: dict[str, Any]) -> tuple[str, ...]:
     return tuple(operators)
 
 
-def build_permission_catalog(spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def build_permission_catalog(
+    spec: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], tuple[str, ...]]:
+    """Split the role-permission variants into usable subjects and deprecated no-ops.
+
+    A handful of variants declare `action` as a free-form string/array with no
+    enum (not an unresolved $ref) — the spec's own description marks them
+    "DEPRECATED ... grants nothing". `_literal_values` correctly returns ()
+    for those; they are excluded from the catalog rather than shipped with an
+    empty action set, which would make Literal[spec.actions] unbuildable.
+    """
     body = spec["paths"][ROLE_PATH]["post"]["requestBody"]["content"]["application/json"]
     variants = body["schema"]["properties"]["permissions"]["items"]
     variants = variants.get("anyOf") or variants.get("oneOf") or [variants]
 
     catalog: dict[str, dict[str, Any]] = {}
+    deprecated: list[str] = []
     for variant in variants:
         properties = variant.get("properties", {})
         subjects = _literal_values(properties.get("subject", {}))
         if not subjects:
             continue
         subject = subjects[0]
+        actions = _literal_values(properties.get("action", {}))
+        if not actions:
+            deprecated.append(subject)
+            continue
         conditions = {}
         condition_node = properties.get("conditions")
         if condition_node:
             for key, node in condition_node.get("properties", {}).items():
                 conditions[key] = _condition_operators(node)
         catalog[subject] = {
-            "actions": _literal_values(properties.get("action", {})),
+            "actions": actions,
             "conditions": conditions,
             "inverted": "inverted" in properties,
         }
-    return catalog
+
+    if len(catalog) + len(deprecated) != len(variants):
+        raise ValueError(
+            f"variant count mismatch: {len(variants)} variants but "
+            f"{len(catalog)} usable + {len(deprecated)} deprecated subjects "
+            "-- a variant was silently dropped"
+        )
+    for subject, entry in catalog.items():
+        if not entry["actions"]:
+            raise ValueError(f"subject {subject!r} has no actions")
+
+    return catalog, tuple(sorted(deprecated))
 
 
 def render_catalog(catalog: dict[str, dict[str, Any]]) -> str:
@@ -139,6 +165,19 @@ def collect_segments(spec: dict[str, Any], prefix: str) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
+def _required_body_fields(schema: dict[str, Any]) -> list[str]:
+    """Required field names, including those nested in `allOf` branches.
+
+    166 of this spec's request bodies wrap the real schema in `allOf` instead
+    of listing `required` at the top level. There are no top-level `$ref`
+    bodies in this spec, so `allOf` is the only nesting a resolver needs.
+    """
+    required = list(schema.get("required", []) or [])
+    for branch in schema.get("allOf", []) or []:
+        required.extend(_required_body_fields(branch))
+    return required
+
+
 def build_api_contract(spec: dict[str, Any]) -> dict[str, Any]:
     contract: dict[str, Any] = {}
     for path, operations in sorted(spec["paths"].items()):
@@ -154,7 +193,7 @@ def build_api_contract(spec: dict[str, Any]) -> dict[str, Any]:
             )
             parameters = operation.get("parameters") or []
             entry[method.lower()] = {
-                "body": sorted(schema.get("required", []) or []),
+                "body": sorted(set(_required_body_fields(schema))),
                 "path": sorted(
                     p["name"] for p in parameters if p.get("in") == "path" and p.get("required")
                 ),
@@ -177,10 +216,12 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "__init__.py").write_text("", encoding="utf-8")
 
-    catalog = build_permission_catalog(spec)
+    catalog, deprecated = build_permission_catalog(spec)
     destinations = collect_segments(spec, "/api/v1/secret-syncs/")
-    rendered = render_catalog(catalog) + (
-        f"\n\nSYNC_DESTINATIONS: tuple[str, ...] = {destinations!r}\n"
+    rendered = (
+        render_catalog(catalog)
+        + f"\nDEPRECATED_SUBJECTS: tuple[str, ...] = {deprecated!r}\n"
+        + f"\n\nSYNC_DESTINATIONS: tuple[str, ...] = {destinations!r}\n"
     )
     (OUT_DIR / "permission_catalog.py").write_text(rendered, encoding="utf-8")
 
@@ -190,8 +231,8 @@ def main() -> None:
     )
 
     print(
-        f"{len(catalog)} permission subjects, {len(contract)} API paths, "
-        f"{len(destinations)} sync destinations"
+        f"{len(catalog)} permission subjects, {len(deprecated)} deprecated, "
+        f"{len(contract)} API paths, {len(destinations)} sync destinations"
     )
 
 

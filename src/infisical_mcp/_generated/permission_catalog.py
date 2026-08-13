@@ -175,21 +175,6 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         conditions={},
         inverted=False,
     ),
-    'mcp-activity-logs': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'mcp-endpoints': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'mcp-servers': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
     'member': SubjectSpec(
         actions=('read', 'create', 'edit', 'delete', 'grant-privileges', 'assign-role', 'assign-additional-privileges', 'assume-privileges'),
         conditions={
@@ -350,31 +335,6 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         conditions={},
         inverted=False,
     ),
-    'ssh-certificate-authorities': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'ssh-certificate-templates': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'ssh-certificates': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'ssh-host-groups': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
-    'ssh-hosts': SubjectSpec(
-        actions=(),
-        conditions={},
-        inverted=True,
-    ),
     'tags': SubjectSpec(
         actions=('read', 'create', 'edit', 'delete'),
         conditions={},
@@ -391,6 +351,8 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         inverted=False,
     ),
 }
+
+DEPRECATED_SUBJECTS: tuple[str, ...] = ('mcp-activity-logs', 'mcp-endpoints', 'mcp-servers', 'ssh-certificate-authorities', 'ssh-certificate-templates', 'ssh-certificates', 'ssh-host-groups', 'ssh-hosts')
 
 
 SYNC_DESTINATIONS: tuple[str, ...] = ('1password', 'aws-parameter-store', 'aws-secrets-manager', 'azure-app-configuration', 'azure-devops', 'azure-entra-id-scim', 'azure-key-vault', 'bitbucket', 'camunda', 'checkly', 'chef', 'circleci', 'cloud-66', 'cloudflare-pages', 'cloudflare-workers', 'databricks', 'devin', 'digital-ocean-app-platform', 'external-infisical', 'flyio', 'gcp-secret-manager', 'github', 'gitlab', 'hashicorp-vault', 'hasura-cloud', 'heroku', 'humanitec', 'laravel-forge', 'netlify', 'northflank', 'oci-vault', 'octopus-deploy', 'ona', 'ovh', 'qovery', 'railway', 'render', 'rundeck', 'snowflake', 'spacelift', 'supabase', 'teamcity', 'terraform-cloud', 'travis-ci', 'trigger-dev', 'vercel', 'windmill', 'zabbix')
