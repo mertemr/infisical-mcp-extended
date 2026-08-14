@@ -5,8 +5,6 @@ permission UI, so a listing and a deletion look alike. These tests pin the
 mapping between this server's mode tiers and the MCP annotation hints.
 """
 
-import asyncio
-
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import build_annotations
@@ -25,11 +23,14 @@ def full_registry():
     return build_registry(config, InfisicalClient(config))
 
 
-def annotations_by_name():
+async def annotations_by_name():
+    """Annotations as the client actually receives them, via list_tools().
+
+    pytest-asyncio runs in auto mode, so this awaits directly rather than spinning
+    up its own event loop per call.
+    """
     registry = full_registry()
-    tools = asyncio.get_event_loop_policy().new_event_loop().run_until_complete(
-        registry.mcp.list_tools()
-    )
+    tools = await registry.mcp.list_tools()
     return {tool.name: tool.annotations for tool in tools}
 
 
@@ -79,25 +80,25 @@ def test_the_title_is_human_readable():
     assert ann.title == "Update project member roles"
 
 
-def test_every_registered_tool_carries_annotations():
-    for name, ann in annotations_by_name().items():
+async def test_every_registered_tool_carries_annotations():
+    for name, ann in (await annotations_by_name()).items():
         assert ann is not None, f"{name} has no annotations"
         assert ann.read_only_hint is not None, f"{name} has no readOnlyHint"
         assert ann.destructive_hint is not None, f"{name} has no destructiveHint"
 
 
-def test_the_escape_hatch_is_never_advertised_as_read_only():
+async def test_the_escape_hatch_is_never_advertised_as_read_only():
     """Its min_mode is read-only so GET works everywhere, but at admin it can
     call any endpoint. Deriving from the mode would file a mutating tool under
     read-only, which is exactly the wrong thing to show in a permission UI."""
-    ann = annotations_by_name()["infisical-api-request"]
+    ann = (await annotations_by_name())["infisical-api-request"]
     assert ann.read_only_hint is False
     assert ann.destructive_hint is True
 
 
-def test_read_and_write_tools_are_actually_distinguishable():
+async def test_read_and_write_tools_are_actually_distinguishable():
     """The point of the whole exercise: three buckets, not one."""
-    ann = annotations_by_name()
+    ann = await annotations_by_name()
     read_only = {n for n, a in ann.items() if a.read_only_hint}
     destructive = {n for n, a in ann.items() if a.destructive_hint}
     plain_write = set(ann) - read_only - destructive
@@ -108,9 +109,9 @@ def test_read_and_write_tools_are_actually_distinguishable():
     assert read_only and destructive and plain_write
 
 
-def test_the_escape_hatch_is_open_world_despite_declaring_no_endpoints():
+async def test_the_escape_hatch_is_open_world_despite_declaring_no_endpoints():
     """It declares none because it is a catch-all, not because it stays local."""
-    ann = annotations_by_name()["infisical-api-request"]
+    ann = (await annotations_by_name())["infisical-api-request"]
     assert ann.open_world_hint is True
 
 
