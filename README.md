@@ -4,20 +4,44 @@ An MCP server for administering Infisical: projects, environments,
 memberships, secret syncs, and project roles with fine-grained conditional
 permissions.
 
-It is a drop-in replacement for the official `@infisical/mcp` server — same
-tool names, same environment variables — with roughly six times the surface.
+It is an **unofficial** drop-in replacement for the official `@infisical/mcp`
+server — same tool names, same environment variables — with roughly six times the
+surface. See [Not affiliated with Infisical](#not-affiliated-with-infisical).
 
 **One deliberate exception.** `invite-members-to-project` grants project
 access, so it is gated at `admin` mode rather than the default `write`. It is
 the only original tool whose availability changes. Setting
 `INFISICAL_MCP_MODE=admin` restores the original behaviour exactly.
 
+## Not affiliated with Infisical
+
+This is an independent, community-maintained project. It is **not** built,
+maintained, endorsed or supported by Infisical Inc., and it is not the official
+Infisical MCP server — that one is
+[Infisical/infisical-mcp-server](https://github.com/Infisical/infisical-mcp-server).
+
+"Infisical" is a trademark of Infisical Inc. It appears here only to describe what
+this server talks to, which is the plain descriptive use interoperability
+requires. No endorsement or affiliation is implied.
+
+**No code is shared with the official server.** This one was written from scratch
+in Python against Infisical's published REST API and OpenAPI specification, and is
+MIT licensed (see [LICENSE](LICENSE)); the official server is TypeScript and
+Apache-2.0. What it deliberately does share is the *interface* — the same ten tool
+names, the same argument names and the same environment variables — so an existing
+configuration keeps working when you swap the command.
+
+Bugs, gaps and design choices here are this project's, not Infisical's. Please
+report them on [this repository's
+issues](https://github.com/mertemr/infisical-mcp-extended/issues) and not on
+theirs.
+
 ## Install
 
 Requires [uv](https://docs.astral.sh/uv/). No clone needed:
 
 ```bash
-uvx --from git+https://github.com/<owner>/infisical-mcp-extended infisical-mcp
+uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
 ```
 
 Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
@@ -31,7 +55,7 @@ Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/<owner>/infisical-mcp-extended",
+        "git+https://github.com/mertemr/infisical-mcp-extended",
         "infisical-mcp"
       ],
       "env": {
@@ -198,3 +222,7 @@ uv run pytest
 ```
 
 No test needs credentials or network access.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
