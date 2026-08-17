@@ -17,6 +17,8 @@ safety guarantees.
 
 from __future__ import annotations
 
+import functools
+import operator
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, create_model
@@ -70,14 +72,14 @@ class PermissionValidationError(ValueError):
 
 def _operator_model(subject: str, key: str, operators: tuple[str, ...]) -> type[BaseModel]:
     fields: dict[str, Any] = {}
-    for operator in operators:
-        if operator in ("$in", "$all"):
+    for operator_ in operators:
+        if operator_ in ("$in", "$all"):
             annotation: Any = list[str] | None
-        elif operator == "$elemMatch":
+        elif operator_ == "$elemMatch":
             annotation = dict[str, str] | None
         else:
             annotation = str | None
-        fields[operator] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
+        fields[operator_] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
     return create_model(
         f"{subject}_{key}_operators".replace("-", "_"),
         __config__=ConfigDict(extra="forbid"),
@@ -130,7 +132,7 @@ def _subject_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
 _MODELS = tuple(_subject_model(name, spec) for name, spec in sorted(PERMISSION_SUBJECTS.items()))
 
 # Internal only - do not annotate a tool argument with this. See module docstring.
-_PermissionEntry = Annotated[_MODELS, Field(discriminator="subject")]  # type: ignore[valid-type]
+_PermissionEntry = Annotated[functools.reduce(operator.or_, _MODELS), Field(discriminator="subject")]  # type: ignore[valid-type]
 
 _ADAPTER: TypeAdapter[list[_PermissionEntry]] = TypeAdapter(list[_PermissionEntry])
 
