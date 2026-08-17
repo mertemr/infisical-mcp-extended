@@ -17,7 +17,9 @@ safety guarantees.
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal, Union
+import functools
+import operator
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, create_model
 
@@ -70,14 +72,14 @@ class PermissionValidationError(ValueError):
 
 def _operator_model(subject: str, key: str, operators: tuple[str, ...]) -> type[BaseModel]:
     fields: dict[str, Any] = {}
-    for operator in operators:
-        if operator in ("$in", "$all"):
+    for operator_ in operators:
+        if operator_ in ("$in", "$all"):
             annotation: Any = list[str] | None
-        elif operator == "$elemMatch":
+        elif operator_ == "$elemMatch":
             annotation = dict[str, str] | None
         else:
             annotation = str | None
-        fields[operator] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
+        fields[operator_] = (annotation, Field(default=None, description=OPERATOR_HELP.get(operator)))
     return create_model(
         f"{subject}_{key}_operators".replace("-", "_"),
         __config__=ConfigDict(extra="forbid"),
@@ -91,7 +93,7 @@ def _conditions_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
         operator_model = _operator_model(subject, key, operators)
         allowed = ", ".join(operators)
         fields[key] = (
-            Union[str, operator_model, None],
+            str | operator_model | None,
             Field(default=None, description=f"Operators: {allowed}. A bare string means $eq."),
         )
     return create_model(
@@ -106,13 +108,13 @@ def _subject_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
     fields: dict[str, Any] = {
         "subject": (Literal[subject], Field(description=f"Resource type: {subject}")),  # type: ignore[valid-type]
         "action": (
-            Union[action_literal, list[action_literal]],
+            action_literal | list[action_literal],
             Field(description=f"One or more of: {', '.join(spec.actions)}"),
         ),
     }
     if spec.conditions:
         fields["conditions"] = (
-            Union[_conditions_model(subject, spec), None],
+            _conditions_model(subject, spec) | None,
             Field(default=None, description="Narrows the rule to matching resources."),
         )
     if spec.inverted:
@@ -130,7 +132,7 @@ def _subject_model(subject: str, spec: SubjectSpec) -> type[BaseModel]:
 _MODELS = tuple(_subject_model(name, spec) for name, spec in sorted(PERMISSION_SUBJECTS.items()))
 
 # Internal only - do not annotate a tool argument with this. See module docstring.
-_PermissionEntry = Annotated[Union[_MODELS], Field(discriminator="subject")]  # type: ignore[valid-type]
+_PermissionEntry = Annotated[functools.reduce(operator.or_, _MODELS), Field(discriminator="subject")]  # type: ignore[valid-type]
 
 _ADAPTER: TypeAdapter[list[_PermissionEntry]] = TypeAdapter(list[_PermissionEntry])
 
@@ -156,8 +158,7 @@ def validate_permissions(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
         subject = entry.get("subject") if isinstance(entry, dict) else None
         if subject is not None and subject not in PERMISSION_SUBJECTS:
             raise PermissionValidationError(
-                f"Unknown permission subject {subject!r}. "
-                "Call describe-permission-subjects to list the valid subjects."
+                f"Unknown permission subject {subject!r}. Call describe-permission-subjects to list the valid subjects."
             )
     try:
         validated = _ADAPTER.validate_python(raw)
@@ -170,25 +171,17 @@ def describe_subjects(subject: str | None = None) -> dict[str, Any]:
     """Catalog data for the describe-permission-subjects tool."""
     if subject is not None and subject not in PERMISSION_SUBJECTS:
         raise PermissionValidationError(
-            f"Unknown permission subject {subject!r}. "
-            f"Valid subjects: {', '.join(sorted(PERMISSION_SUBJECTS))}"
+            f"Unknown permission subject {subject!r}. Valid subjects: {', '.join(sorted(PERMISSION_SUBJECTS))}"
         )
     names = [subject] if subject else sorted(PERMISSION_SUBJECTS)
     return {
         "subjects": {
             name: {
                 "actions": list(PERMISSION_SUBJECTS[name].actions),
-                "conditions": {
-                    key: list(operators)
-                    for key, operators in PERMISSION_SUBJECTS[name].conditions.items()
-                },
+                "conditions": {key: list(operators) for key, operators in PERMISSION_SUBJECTS[name].conditions.items()},
                 "supportsConditions": bool(PERMISSION_SUBJECTS[name].conditions),
                 "supportsInverted": PERMISSION_SUBJECTS[name].inverted,
-                **(
-                    {"legacyActions": LEGACY_ACTIONS[name]}
-                    if name in LEGACY_ACTIONS
-                    else {}
-                ),
+                **({"legacyActions": LEGACY_ACTIONS[name]} if name in LEGACY_ACTIONS else {}),
             }
             for name in names
         },

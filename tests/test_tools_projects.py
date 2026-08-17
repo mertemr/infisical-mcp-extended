@@ -2,12 +2,12 @@ import json
 
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import environments, projects
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -43,9 +43,7 @@ def test_destructive_project_tools_need_admin_mode():
 
 @respx.mock
 async def test_list_projects_passes_the_type_filter():
-    route = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
+    route = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
     registry = make_registry()
     await tool(registry, "list-projects")(type="secret-manager")
     assert route.calls[0].request.url.params["type"] == "secret-manager"
@@ -53,9 +51,7 @@ async def test_list_projects_passes_the_type_filter():
 
 @respx.mock
 async def test_list_projects_omits_the_filter_when_all_is_requested():
-    route = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
+    route = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
     registry = make_registry()
     await tool(registry, "list-projects")()
     assert "type" not in route.calls[0].request.url.params
@@ -74,13 +70,9 @@ async def test_get_project_fetches_a_single_project():
 
 @respx.mock
 async def test_create_project_maps_description_to_the_api_field():
-    route = respx.post(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"project": {"id": "p1"}})
-    )
+    route = respx.post(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"project": {"id": "p1"}}))
     registry = make_registry()
-    await tool(registry, "create-project")(
-        projectName="Billing", type="secret-manager", description="money"
-    )
+    await tool(registry, "create-project")(projectName="Billing", type="secret-manager", description="money")
     body = json.loads(route.calls[0].request.content)
     assert body["projectName"] == "Billing"
     assert body["type"] == "secret-manager"
@@ -132,17 +124,13 @@ async def test_list_environments_returns_only_the_environment_list():
 @respx.mock
 async def test_create_environment_posts_name_slug_and_position():
     respx.get(f"{HOST}/api/v1/projects/p1").mock(
-        return_value=httpx.Response(
-            200, json={"project": {"environments": [{"slug": "dev", "position": 1}]}}
-        )
+        return_value=httpx.Response(200, json={"project": {"environments": [{"slug": "dev", "position": 1}]}})
     )
     route = respx.post(f"{HOST}/api/v1/projects/p1/environments").mock(
         return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
     )
     registry = make_registry()
-    await tool(registry, "create-environment")(
-        projectId="p1", name="Staging", slug="staging", position=2
-    )
+    await tool(registry, "create-environment")(projectId="p1", name="Staging", slug="staging", position=2)
     body = json.loads(route.calls[0].request.content)
     assert body == {"name": "Staging", "slug": "staging", "position": 2}
 
@@ -166,9 +154,7 @@ async def test_create_environment_refuses_a_taken_position_before_creating():
         return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
     )
     registry = make_registry()
-    result = await tool(registry, "create-environment")(
-        projectId="p1", name="Staging", slug="staging", position=2
-    )
+    result = await tool(registry, "create-environment")(projectId="p1", name="Staging", slug="staging", position=2)
 
     assert "prod" in result["error"]["message"]
     assert "position=3" in result["error"]["message"]
@@ -184,9 +170,7 @@ async def test_create_environment_without_position_skips_the_lookup():
         return_value=httpx.Response(200, json={"environment": {"id": "e1"}})
     )
     registry = make_registry()
-    await tool(registry, "create-environment")(
-        projectId="p1", name="Staging", slug="staging"
-    )
+    await tool(registry, "create-environment")(projectId="p1", name="Staging", slug="staging")
 
     assert lookup.call_count == 0
     assert json.loads(route.calls[0].request.content) == {

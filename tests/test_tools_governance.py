@@ -1,12 +1,13 @@
 import json
+
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import governance
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -40,9 +41,7 @@ async def test_audit_logs_pass_filters_as_query_parameters():
         return_value=httpx.Response(200, json={"auditLogs": []})
     )
     registry = make_registry()
-    await tool(registry, "get-audit-logs")(
-        projectId="p1", eventType="create-secret", limit=50
-    )
+    await tool(registry, "get-audit-logs")(projectId="p1", eventType="create-secret", limit=50)
 
     query = route.calls[0].request.url.params
     assert query["projectId"] == "p1"

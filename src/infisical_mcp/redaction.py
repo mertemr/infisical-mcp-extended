@@ -40,10 +40,7 @@ def redact(
 
 def _walk(payload: Any, targets: frozenset[str]) -> Any:
     if isinstance(payload, dict):
-        return {
-            key: MASK if key in targets else _walk(value, targets)
-            for key, value in payload.items()
-        }
+        return {key: MASK if key in targets else _walk(value, targets) for key, value in payload.items()}
     if isinstance(payload, list):
         return [_walk(item, targets) for item in payload]
     return payload

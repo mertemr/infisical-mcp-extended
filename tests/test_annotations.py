@@ -41,25 +41,19 @@ def test_a_get_only_tool_is_marked_read_only():
 
 
 def test_a_delete_tool_is_marked_destructive():
-    ann = build_annotations(
-        "delete-project", "admin", (("DELETE", "/api/v1/projects/{projectId}"),)
-    )
+    ann = build_annotations("delete-project", "admin", (("DELETE", "/api/v1/projects/{projectId}"),))
     assert ann.read_only_hint is False
     assert ann.destructive_hint is True
 
 
 def test_an_admin_tool_is_destructive_even_without_a_delete():
     """Granting access belongs in the same highest-caution bucket as deleting."""
-    ann = build_annotations(
-        "create-project-role", "admin", (("POST", "/api/v1/projects/{projectId}/roles"),)
-    )
+    ann = build_annotations("create-project-role", "admin", (("POST", "/api/v1/projects/{projectId}/roles"),))
     assert ann.destructive_hint is True
 
 
 def test_a_plain_write_tool_is_neither_read_only_nor_destructive():
-    ann = build_annotations(
-        "create-secret", "write", (("POST", "/api/v4/secrets/{secretName}"),)
-    )
+    ann = build_annotations("create-secret", "write", (("POST", "/api/v4/secrets/{secretName}"),))
     assert ann.read_only_hint is False
     assert ann.destructive_hint is False
 
@@ -116,6 +110,4 @@ async def test_the_escape_hatch_is_open_world_despite_declaring_no_endpoints():
 
 
 def test_acronyms_survive_the_title():
-    assert build_annotations("infisical-api-request", "read-only", ()).title == (
-        "Infisical API request"
-    )
+    assert build_annotations("infisical-api-request", "read-only", ()).title == ("Infisical API request")

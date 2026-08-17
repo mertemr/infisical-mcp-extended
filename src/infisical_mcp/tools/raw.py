@@ -55,9 +55,7 @@ def register(registry: ToolRegistry) -> None:
             Literal["GET", "POST", "PATCH", "PUT", "DELETE"],
             Field(description="HTTP method."),
         ] = "GET",
-        params: Annotated[
-            dict[str, Any] | None, Field(description="Query string parameters.")
-        ] = None,
+        params: Annotated[dict[str, Any] | None, Field(description="Query string parameters.")] = None,
         body: Annotated[dict[str, Any] | None, Field(description="JSON request body.")] = None,
     ) -> dict[str, Any]:
         """Call any Infisical API endpoint directly.

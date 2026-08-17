@@ -28,12 +28,8 @@ class RoleAssignment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     role: str = Field(description="Role slug, e.g. 'admin', 'viewer' or a custom slug.")
-    isTemporary: bool | None = Field(
-        default=None, description="True makes the grant expire."
-    )
-    temporaryMode: Literal["relative"] | None = Field(
-        default=None, description="Required when isTemporary is true."
-    )
+    isTemporary: bool | None = Field(default=None, description="True makes the grant expire.")
+    temporaryMode: Literal["relative"] | None = Field(default=None, description="Required when isTemporary is true.")
     temporaryRange: str | None = Field(
         default=None, description="TTL such as '1h', '1d'. Required when isTemporary is true."
     )
@@ -90,12 +86,8 @@ def register(registry: ToolRegistry) -> None:
             str | None,
             Field(description="Identity or group id. Required when type is identity or group."),
         ] = None,
-        emails: Annotated[
-            list[str] | None, Field(description="User emails. Only for type=user.")
-        ] = None,
-        usernames: Annotated[
-            list[str] | None, Field(description="Usernames. Only for type=user.")
-        ] = None,
+        emails: Annotated[list[str] | None, Field(description="User emails. Only for type=user.")] = None,
+        usernames: Annotated[list[str] | None, Field(description="Usernames. Only for type=user.")] = None,
         roleSlugs: Annotated[
             list[str] | None,
             Field(description="Role slugs for type=user. Defaults to 'member' server-side."),
@@ -175,15 +167,9 @@ def register(registry: ToolRegistry) -> None:
     async def remove_project_member(
         projectId: str,
         type: PrincipalType = "user",
-        memberId: Annotated[
-            str | None, Field(description="Identity or group id. Required unless type=user.")
-        ] = None,
-        emails: Annotated[
-            list[str] | None, Field(description="User emails. Only for type=user.")
-        ] = None,
-        usernames: Annotated[
-            list[str] | None, Field(description="Usernames. Only for type=user.")
-        ] = None,
+        memberId: Annotated[str | None, Field(description="Identity or group id. Required unless type=user.")] = None,
+        emails: Annotated[list[str] | None, Field(description="User emails. Only for type=user.")] = None,
+        usernames: Annotated[list[str] | None, Field(description="Usernames. Only for type=user.")] = None,
     ) -> dict[str, Any]:
         """Revoke a user, machine identity or group's access to a project."""
         if type == "user":
@@ -196,9 +182,7 @@ def register(registry: ToolRegistry) -> None:
             )
         if not memberId:
             raise ValueError(f"type={type} requires memberId")
-        return await client.request(
-            "DELETE", _MEMBER_PATHS[type].format(projectId=projectId, memberId=memberId)
-        )
+        return await client.request("DELETE", _MEMBER_PATHS[type].format(projectId=projectId, memberId=memberId))
 
     @registry.tool(
         name="invite-members-to-project",

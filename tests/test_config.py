@@ -80,9 +80,7 @@ def test_redaction_flag_parsing(raw, expected):
 
 
 def test_is_enabled_requires_both_toolset_and_mode():
-    cfg = Config.from_env(
-        base_env(INFISICAL_MCP_MODE="write", INFISICAL_MCP_TOOLSETS="core")
-    )
+    cfg = Config.from_env(base_env(INFISICAL_MCP_MODE="write", INFISICAL_MCP_TOOLSETS="core"))
     assert cfg.is_enabled("core", "read-only") is True
     assert cfg.is_enabled("core", "write") is True
     assert cfg.is_enabled("core", "admin") is False

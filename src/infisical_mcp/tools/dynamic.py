@@ -15,9 +15,7 @@ from ..registry import ToolRegistry
 
 BASE = "/api/v1/dynamic-secrets"
 
-PROJECT_SLUG = Field(
-    description="Project SLUG, not its id. list-projects returns the slug of each project."
-)
+PROJECT_SLUG = Field(description="Project SLUG, not its id. list-projects returns the slug of each project.")
 
 
 def register(registry: ToolRegistry) -> None:
@@ -151,9 +149,7 @@ def register(registry: ToolRegistry) -> None:
         )
         # A lease's credentials arrive in an untyped `data`/`config` container, not
         # under a scalar key, so the default secretValue-only mask would miss them.
-        return redact(
-            result, should_redact, SECRET_VALUE_KEYS | LEASE_CREDENTIAL_KEYS
-        )
+        return redact(result, should_redact, SECRET_VALUE_KEYS | LEASE_CREDENTIAL_KEYS)
 
     @registry.tool(
         name="revoke-dynamic-secret-lease",
@@ -191,6 +187,4 @@ def register(registry: ToolRegistry) -> None:
 
         Unlike the dynamic-secret tools, this one takes the project id.
         """
-        return await client.request(
-            "GET", "/api/v2/secret-rotations", params={"projectId": projectId}
-        )
+        return await client.request("GET", "/api/v2/secret-rotations", params={"projectId": projectId})

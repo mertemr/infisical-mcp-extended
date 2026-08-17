@@ -124,6 +124,4 @@ def register(registry: ToolRegistry) -> None:
         list-environments first to confirm you have the right `id`, which is the
         environment's id and not its slug.
         """
-        return await client.request(
-            "DELETE", f"/api/v1/projects/{projectId}/environments/{id}"
-        )
+        return await client.request("DELETE", f"/api/v1/projects/{projectId}/environments/{id}")

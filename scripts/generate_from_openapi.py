@@ -185,21 +185,12 @@ def build_api_contract(spec: dict[str, Any]) -> dict[str, Any]:
         for method, operation in operations.items():
             if not isinstance(operation, dict):
                 continue
-            schema = (
-                operation.get("requestBody", {})
-                .get("content", {})
-                .get("application/json", {})
-                .get("schema", {})
-            )
+            schema = operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
             parameters = operation.get("parameters") or []
             entry[method.lower()] = {
                 "body": sorted(set(_required_body_fields(schema))),
-                "path": sorted(
-                    p["name"] for p in parameters if p.get("in") == "path" and p.get("required")
-                ),
-                "query": sorted(
-                    p["name"] for p in parameters if p.get("in") == "query" and p.get("required")
-                ),
+                "path": sorted(p["name"] for p in parameters if p.get("in") == "path" and p.get("required")),
+                "query": sorted(p["name"] for p in parameters if p.get("in") == "query" and p.get("required")),
             }
         if entry:
             contract[path] = entry
@@ -226,9 +217,7 @@ def main() -> None:
     (OUT_DIR / "permission_catalog.py").write_text(rendered, encoding="utf-8")
 
     contract = build_api_contract(spec)
-    (OUT_DIR / "api_contract.json").write_text(
-        json.dumps(contract, indent=1, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    (OUT_DIR / "api_contract.json").write_text(json.dumps(contract, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     print(
         f"{len(catalog)} permission subjects, {len(deprecated)} deprecated, "

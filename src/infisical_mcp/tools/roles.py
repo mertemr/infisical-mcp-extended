@@ -64,9 +64,7 @@ def register(registry: ToolRegistry) -> None:
     )
     async def get_project_role(projectId: str, roleSlug: str) -> dict[str, Any]:
         """Get one project role by its slug, with its full permission list."""
-        return await client.request(
-            "GET", f"/api/v1/projects/{projectId}/roles/slug/{roleSlug}"
-        )
+        return await client.request("GET", f"/api/v1/projects/{projectId}/roles/slug/{roleSlug}")
 
     @registry.tool(
         name="create-project-role",
@@ -132,9 +130,7 @@ def register(registry: ToolRegistry) -> None:
         body: dict[str, Any] = {"slug": slug, "name": name, "description": description}
         if permissions is not None:
             body["permissions"] = dump_permissions(permissions)
-        return await client.request(
-            "PATCH", f"/api/v1/projects/{projectId}/roles/{roleId}", json=body
-        )
+        return await client.request("PATCH", f"/api/v1/projects/{projectId}/roles/{roleId}", json=body)
 
     @registry.tool(
         name="delete-project-role",
@@ -144,6 +140,4 @@ def register(registry: ToolRegistry) -> None:
     )
     async def delete_project_role(projectId: str, roleId: str) -> dict[str, Any]:
         """Delete a project role. Members holding only this role lose their access."""
-        return await client.request(
-            "DELETE", f"/api/v1/projects/{projectId}/roles/{roleId}"
-        )
+        return await client.request("DELETE", f"/api/v1/projects/{projectId}/roles/{roleId}")

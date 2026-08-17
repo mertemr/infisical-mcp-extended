@@ -39,24 +39,17 @@ class Config:
     redact_secret_values: bool
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str]) -> "Config":
+    def from_env(cls, env: Mapping[str, str]) -> Config:
         auth_method = (env.get("INFISICAL_AUTH_METHOD") or "universal-auth").strip()
         if auth_method not in ("universal-auth", "access-token"):
-            raise ConfigError(
-                "INFISICAL_AUTH_METHOD must be 'universal-auth' or 'access-token', "
-                f"got {auth_method!r}"
-            )
+            raise ConfigError(f"INFISICAL_AUTH_METHOD must be 'universal-auth' or 'access-token', got {auth_method!r}")
 
         token = (env.get("INFISICAL_TOKEN") or "").strip() or None
         client_id = (env.get("INFISICAL_UNIVERSAL_AUTH_CLIENT_ID") or "").strip() or None
-        client_secret = (
-            env.get("INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET") or ""
-        ).strip() or None
+        client_secret = (env.get("INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET") or "").strip() or None
 
         if auth_method == "access-token" and token is None:
-            raise ConfigError(
-                "INFISICAL_AUTH_METHOD is 'access-token' but INFISICAL_TOKEN is not set"
-            )
+            raise ConfigError("INFISICAL_AUTH_METHOD is 'access-token' but INFISICAL_TOKEN is not set")
         if auth_method == "universal-auth" and (client_id is None or client_secret is None):
             raise ConfigError(
                 "INFISICAL_AUTH_METHOD is 'universal-auth' but "
@@ -66,9 +59,7 @@ class Config:
 
         mode = (env.get("INFISICAL_MCP_MODE") or "write").strip()
         if mode not in MODE_ORDER:
-            raise ConfigError(
-                f"INFISICAL_MCP_MODE must be one of {', '.join(MODE_ORDER)}, got {mode!r}"
-            )
+            raise ConfigError(f"INFISICAL_MCP_MODE must be one of {', '.join(MODE_ORDER)}, got {mode!r}")
 
         raw_toolsets = env.get("INFISICAL_MCP_TOOLSETS")
         if raw_toolsets is None or not raw_toolsets.strip():
@@ -82,10 +73,7 @@ class Config:
                 )
             unknown = sorted(names - set(TOOLSETS))
             if unknown:
-                raise ConfigError(
-                    f"Unknown toolset(s): {', '.join(unknown)}. "
-                    f"Valid toolsets: {', '.join(TOOLSETS)}"
-                )
+                raise ConfigError(f"Unknown toolset(s): {', '.join(unknown)}. Valid toolsets: {', '.join(TOOLSETS)}")
             toolsets = frozenset(names)
 
         redact = (env.get("INFISICAL_REDACT_SECRET_VALUES") or "").strip().lower()

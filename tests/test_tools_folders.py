@@ -2,12 +2,12 @@ import json
 
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import folders
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -37,9 +37,7 @@ def test_read_only_mode_keeps_just_the_listings():
 
 @respx.mock
 async def test_list_folders_sends_the_required_query_parameters():
-    route = respx.get(f"{HOST}/api/v2/folders").mock(
-        return_value=httpx.Response(200, json={"folders": []})
-    )
+    route = respx.get(f"{HOST}/api/v2/folders").mock(return_value=httpx.Response(200, json={"folders": []}))
     registry = make_registry()
     await tool(registry, "list-folders")(projectId="p1", environment="prod")
 
@@ -51,13 +49,9 @@ async def test_list_folders_sends_the_required_query_parameters():
 
 @respx.mock
 async def test_create_folder_posts_the_folder_body():
-    route = respx.post(f"{HOST}/api/v2/folders").mock(
-        return_value=httpx.Response(200, json={"folder": {"id": "f1"}})
-    )
+    route = respx.post(f"{HOST}/api/v2/folders").mock(return_value=httpx.Response(200, json={"folder": {"id": "f1"}}))
     registry = make_registry()
-    await tool(registry, "create-folder")(
-        projectId="p1", environment="prod", name="billing", description="svc"
-    )
+    await tool(registry, "create-folder")(projectId="p1", environment="prod", name="billing", description="svc")
     body = json.loads(route.calls[0].request.content)
     assert body == {
         "projectId": "p1",
@@ -70,9 +64,7 @@ async def test_create_folder_posts_the_folder_body():
 
 @respx.mock
 async def test_delete_folder_can_force():
-    route = respx.delete(f"{HOST}/api/v2/folders/billing").mock(
-        return_value=httpx.Response(200, json={"folder": {}})
-    )
+    route = respx.delete(f"{HOST}/api/v2/folders/billing").mock(return_value=httpx.Response(200, json={"folder": {}}))
     registry = make_registry()
     await tool(registry, "delete-folder")(
         projectId="p1", environment="prod", folderIdOrName="billing", forceDelete=True
@@ -139,9 +131,7 @@ async def test_update_folder_posts_the_updated_body():
         return_value=httpx.Response(200, json={"folder": {"id": "f1"}})
     )
     registry = make_registry()
-    await tool(registry, "update-folder")(
-        projectId="p1", environment="prod", folderId="f1", name="updated-name"
-    )
+    await tool(registry, "update-folder")(projectId="p1", environment="prod", folderId="f1", name="updated-name")
     body = json.loads(route.calls[0].request.content)
     assert body == {
         "projectId": "p1",
@@ -157,9 +147,7 @@ async def test_delete_secret_import_posts_query_parameters():
         return_value=httpx.Response(200, json={"secretImport": {}})
     )
     registry = make_registry()
-    await tool(registry, "delete-secret-import")(
-        projectId="p1", environment="prod", secretImportId="si1"
-    )
+    await tool(registry, "delete-secret-import")(projectId="p1", environment="prod", secretImportId="si1")
     body = json.loads(route.calls[0].request.content)
     assert body == {"projectId": "p1", "environment": "prod", "path": "/"}
 
