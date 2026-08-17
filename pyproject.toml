@@ -6,9 +6,15 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "mertemr" }]
+authors = [
+    { name = "mertemr", email = "48881002+mertemr@users.noreply.github.com" }
+]
 keywords = ["mcp", "infisical", "secrets", "rbac", "permissions"]
-dependencies = ["mcp>=2.0.0,<3", "httpx>=0.27", "pydantic>=2"]
+dependencies = [
+    "mcp>=2.0.0,<3",
+    "httpx>=0.27",
+    "pydantic>=2"
+]
 
 [project.urls]
 Repository = "https://github.com/mertemr/infisical-mcp-extended"
@@ -18,7 +24,12 @@ Issues = "https://github.com/mertemr/infisical-mcp-extended/issues"
 infisical-mcp = "infisical_mcp.server:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21"]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "ruff>=0.16.3"
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -31,3 +42,37 @@ packages = ["src/infisical_mcp"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "C4",     # flake8-comprehensions
+    "PTH",    # flake8-use-pathlib
+    "ASYNC",  # flake8-async
+    "S",      # flake8-bandit (security)
+    "RUF",    # ruff-specific rules
+]
+ignore = [
+    "S101",   # assert allowed (used outside tests too, e.g. invariants)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts and dummy test credentials
+
+[tool.ruff.lint.isort]
+known-first-party = ["infisical_mcp"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
