@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from ..redaction import redact
+from ..redaction import LEASE_CREDENTIAL_KEYS, SECRET_VALUE_KEYS, redact
 from ..registry import ToolRegistry
 
 BASE = "/api/v1/dynamic-secrets"
@@ -149,7 +149,11 @@ def register(registry: ToolRegistry) -> None:
                 "config": config,
             },
         )
-        return redact(result, should_redact)
+        # A lease's credentials arrive in an untyped `data`/`config` container, not
+        # under a scalar key, so the default secretValue-only mask would miss them.
+        return redact(
+            result, should_redact, SECRET_VALUE_KEYS | LEASE_CREDENTIAL_KEYS
+        )
 
     @registry.tool(
         name="revoke-dynamic-secret-lease",

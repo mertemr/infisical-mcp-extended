@@ -32,6 +32,29 @@ OPERATOR_HELP: dict[str, str] = {
     "$elemMatch": "matches a nested key/value pair",
 }
 
+# Actions Infisical still accepts but has superseded. Quoting its own docs on
+# `secrets.read`: "This action is the equivalent of granting both describeSecret
+# and readValue. The read action is considered legacy. You should use the
+# describeSecret and/or readValue actions instead."
+#
+# They are not mutually exclusive: naming `read` beside either of the two is
+# redundant, not invalid. The trap is the other direction — `read` alone already
+# exposes secret values, so a role meant to grant metadata-only access must use
+# describeSecret and must not fall back to read.
+LEGACY_ACTIONS: dict[str, dict[str, Any]] = {
+    "secrets": {
+        "read": {
+            "supersededBy": ["describeSecret", "readValue"],
+            "note": (
+                "Legacy: equivalent to granting describeSecret AND readValue, so it "
+                "exposes secret values. Use describeSecret alone for metadata-only "
+                "access, readValue alone to reveal values, or both together. Listing "
+                "read alongside either is redundant rather than invalid."
+            ),
+        }
+    }
+}
+
 PERMISSIONS_ARG_DESCRIPTION = (
     "Permission rules, as a list of objects. Each entry needs a 'subject', "
     "an 'action' (one action or a list of them), and optionally 'conditions' "
@@ -161,6 +184,11 @@ def describe_subjects(subject: str | None = None) -> dict[str, Any]:
                 },
                 "supportsConditions": bool(PERMISSION_SUBJECTS[name].conditions),
                 "supportsInverted": PERMISSION_SUBJECTS[name].inverted,
+                **(
+                    {"legacyActions": LEGACY_ACTIONS[name]}
+                    if name in LEGACY_ACTIONS
+                    else {}
+                ),
             }
             for name in names
         },

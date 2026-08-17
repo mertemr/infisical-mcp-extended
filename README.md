@@ -57,7 +57,27 @@ Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
 | `INFISICAL_HOST_URL` | `https://app.infisical.com` | self-hosted base URL |
 | `INFISICAL_MCP_MODE` | `write` | `read-only`, `write` or `admin` |
 | `INFISICAL_MCP_TOOLSETS` | `core,secrets` | any of `core`, `secrets`, `syncs`, `governance` |
-| `INFISICAL_REDACT_SECRET_VALUES` | `false` | mask secret values in responses |
+| `INFISICAL_REDACT_SECRET_VALUES` | `false` | mask secret values in responses — see below |
+
+### What redaction covers
+
+With `INFISICAL_REDACT_SECRET_VALUES=true`:
+
+- **Secret reads** (`list-secrets`, `get-secret`) mask the `secretValue` of every
+  secret and of every secret reached through an import. Keys, paths, tags,
+  comments and metadata are left intact, so the model can still reason about
+  what exists without seeing values.
+- **Dynamic-secret leases** (`create-dynamic-secret-lease`) mask the whole `data`
+  and `config` containers. A lease's credential keys are provider-specific — a
+  postgres lease returns a username and password, an AWS one an access key pair —
+  so there is no single scalar key to match on. Lease metadata (`id`, `expireAt`,
+  `status`) survives.
+
+It does **not** touch anything else. Notably, `infisical-api-request` responses
+are returned verbatim: it can reach any endpoint, so there is no reliable shape to
+mask, and a caller reading secrets through the escape hatch gets them in the
+clear. Redaction is a guard against values drifting into a transcript by accident,
+not a containment boundary.
 
 ### Modes
 
@@ -79,6 +99,53 @@ and privilege tools, since it can reach those same endpoints.
 Everything that can grant access — roles, memberships, privileges — requires
 `admin`, which is not the default. A server running with defaults cannot give
 an agent new permissions.
+
+### How the gate is enforced, and where it stops
+
+The gate works two different ways, and it is worth knowing which applies where:
+
+- **Dedicated tools are gated by registration.** `create-project-role`,
+  `add-project-member`, `delete-project` and the rest of the `admin` tier are
+  never registered below `admin`. They do not appear in `tools/list` and cannot be
+  dispatched by name — there is no runtime check to bypass, because on that server
+  the tool does not exist. This covers the entire tier, with no per-tool
+  exceptions.
+- **Two tools are gated inside the handler**, because they are registered at a
+  lower mode on purpose and only part of what they do needs `admin`:
+  `infisical-api-request` is registered at every mode so GET always works and
+  refuses any other method below `admin`; `trigger-secret-sync` is a `write` tool,
+  but its `action="remove"` deletes the synced secrets at the destination and
+  requires `admin`.
+
+What the mode does **not** do is limit the credential. The machine identity or
+token in the environment keeps whatever Infisical-side permissions it has, in every
+mode. `read-only` stops this server from issuing a write; it does not stop anything
+else that holds those credentials. For a genuinely restricted agent, give it an
+identity that is read-only in Infisical too, and treat the mode as defence in depth
+rather than as the boundary.
+
+### Tool annotations
+
+Every tool ships MCP annotations so a client can group them in its permission UI
+instead of filing all 61 under one heading:
+
+| Annotation | Set when |
+|---|---|
+| `readOnlyHint` | every endpoint the tool declares is a GET |
+| `destructiveHint` | the tool issues a DELETE, **or** its `min_mode` is `admin` |
+| `idempotentHint` | every method it uses is GET, PUT, PATCH or DELETE |
+| `openWorldHint` | the tool reaches Infisical at all |
+
+At `admin` with every toolset enabled that splits the 61 tools into 23 read-only,
+13 plain writes and 25 destructive.
+
+`destructiveHint` covering the whole `admin` tier is deliberate. Creating a role is
+not destructive in the narrow sense, but it changes who can read the organisation's
+secrets, and that belongs in the same highest-caution bucket as a deletion.
+
+`infisical-api-request` overrides the derivation: its `min_mode` is `read-only` so
+GET works everywhere, but at `admin` it can call any endpoint, so annotating it
+from its mode would advertise a mutating tool as read-only.
 
 ## Working with roles
 

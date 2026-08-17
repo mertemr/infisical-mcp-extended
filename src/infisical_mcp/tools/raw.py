@@ -20,15 +20,34 @@ def register(registry: ToolRegistry) -> None:
         name="infisical-api-request",
         toolset="core",
         min_mode="read-only",
+        # Every annotation derivation breaks on this tool, so state them explicitly.
+        # min_mode is read-only so GET works in every mode, but at admin it can call
+        # any endpoint — deriving from the mode would advertise a tool that mutates as
+        # read-only. And it declares no endpoints because it is a catch-all, which
+        # would otherwise mark the one tool that can reach anything as not touching
+        # the outside world.
+        read_only=False,
+        destructive=True,
+        open_world=True,
     )
     async def infisical_api_request(
         path: Annotated[
             str,
             Field(
                 description=(
-                    "Endpoint path beginning with /api/, e.g. "
-                    "'/api/v1/organization/roles'. Not a full URL — the host "
-                    "comes from INFISICAL_HOST_URL."
+                    "Endpoint path beginning with /api/, never a full URL — the host "
+                    "comes from INFISICAL_HOST_URL. Infisical exposes two "
+                    "project-scoped path families and they are not "
+                    "interchangeable: the current one is "
+                    "/api/v1/projects/{projectId}/... (roles, environments, "
+                    "memberships, tags) and the legacy one is "
+                    "/api/v1/workspace/{projectId}/... (a few endpoints live only "
+                    "there). Secrets are /api/v4/secrets, folders and secret "
+                    "imports /api/v2/..., identity privileges "
+                    "/api/v2/identity-project-additional-privilege, secret syncs "
+                    "/api/v1/secret-syncs/{destination}. Guessing the wrong family "
+                    "returns 404, so check with list-projects or a dedicated tool "
+                    "first when unsure."
                 )
             ),
         ],

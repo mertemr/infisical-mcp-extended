@@ -1,3 +1,4 @@
+import json
 import httpx
 import respx
 
@@ -109,3 +110,44 @@ async def test_update_project_template():
     await tool(registry, "update-project-template")(templateId="t1", name="Updated")
     body = route.calls[0].request.content
     assert b"Updated" in body
+
+
+@respx.mock
+async def test_a_template_role_with_an_invalid_permission_is_rejected():
+    """Template roles carry the same permission shape as project roles, so an
+    invalid rule must be caught here too rather than forwarded to the API."""
+    route = respx.post(f"{HOST}/api/v1/project-templates").mock(
+        return_value=httpx.Response(200, json={"projectTemplate": {}})
+    )
+    registry = make_registry()
+    result = await tool(registry, "create-project-template")(
+        name="Standard",
+        type="secret-manager",
+        roles=[{"slug": "reader", "permissions": [{"subject": "secrets", "action": "sync-secrets"}]}],
+    )
+
+    assert "error" in result
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_a_template_role_with_valid_permissions_is_forwarded():
+    route = respx.post(f"{HOST}/api/v1/project-templates").mock(
+        return_value=httpx.Response(200, json={"projectTemplate": {}})
+    )
+    registry = make_registry()
+    await tool(registry, "create-project-template")(
+        name="Standard",
+        type="secret-manager",
+        roles=[{"slug": "reader", "permissions": [{"subject": "secrets", "action": "read"}]}],
+    )
+
+    body = json.loads(route.calls[0].request.content)
+    assert body["roles"][0]["permissions"] == [{"subject": "secrets", "action": "read"}]
+    assert body["roles"][0]["slug"] == "reader"
+
+
+async def test_the_audit_log_limit_is_bounded():
+    registry = make_registry()
+    properties = registry.schema("get-audit-logs")["properties"]
+    assert properties["limit"]["maximum"] == 100
