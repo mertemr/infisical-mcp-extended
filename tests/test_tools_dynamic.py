@@ -2,12 +2,12 @@ import json
 
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import dynamic
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -94,9 +94,7 @@ async def test_revoking_a_lease_uses_the_lease_id_path():
         return_value=httpx.Response(200, json={"lease": {}})
     )
     registry = make_registry()
-    await tool(registry, "revoke-dynamic-secret-lease")(
-        projectSlug="billing", environmentSlug="prod", leaseId="l1"
-    )
+    await tool(registry, "revoke-dynamic-secret-lease")(projectSlug="billing", environmentSlug="prod", leaseId="l1")
     assert route.call_count == 1
     body = json.loads(route.calls[0].request.content)
     assert body["projectSlug"] == "billing"
@@ -119,9 +117,7 @@ async def test_deleting_uses_project_slug_and_name_in_path():
         return_value=httpx.Response(200, json={"dynamicSecret": {}})
     )
     registry = make_registry()
-    await tool(registry, "delete-dynamic-secret")(
-        projectSlug="billing", environmentSlug="prod", name="pg-main"
-    )
+    await tool(registry, "delete-dynamic-secret")(projectSlug="billing", environmentSlug="prod", name="pg-main")
     body = json.loads(route.calls[0].request.content)
     assert body["projectSlug"] == "billing"
     assert body["environmentSlug"] == "prod"

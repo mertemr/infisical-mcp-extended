@@ -47,6 +47,9 @@ pythonpath = ["src"]
 target-version = "py311"
 line-length = 120
 src = ["src"]
+extend-exclude = [
+    "src/infisical_mcp/_generated/**"
+]
 
 [tool.ruff.lint]
 select = [
@@ -63,7 +66,7 @@ select = [
     "S",      # flake8-bandit (security)
     "RUF",    # ruff-specific rules
 ]
-ignore = [
+extend-ignore = [
     "S101",   # assert allowed (used outside tests too, e.g. invariants)
 ]
 

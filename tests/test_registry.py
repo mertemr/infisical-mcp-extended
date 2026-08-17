@@ -1,9 +1,9 @@
 import pytest
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient, InfisicalError
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
-from mcp.server.mcpserver import MCPServer
 
 
 def make_registry(**overrides):
@@ -71,9 +71,7 @@ async def test_infisical_errors_become_error_payloads():
     async def boom():
         raise InfisicalError(403, "forbidden", "req-1")
 
-    assert await boom() == {
-        "error": {"status": 403, "message": "forbidden", "requestId": "req-1"}
-    }
+    assert await boom() == {"error": {"status": 403, "message": "forbidden", "requestId": "req-1"}}
 
 
 async def test_value_errors_become_error_payloads():
@@ -84,9 +82,7 @@ async def test_value_errors_become_error_payloads():
         raise ValueError("Path must start with '/api/'")
 
     result = await bad_input()
-    assert result == {
-        "error": {"status": 0, "message": "Path must start with '/api/'", "requestId": None}
-    }
+    assert result == {"error": {"status": 0, "message": "Path must start with '/api/'", "requestId": None}}
 
 
 def test_duplicate_tool_names_are_rejected():

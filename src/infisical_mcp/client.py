@@ -51,9 +51,7 @@ def validate_path(path: str) -> None:
     # A traversal segment survives percent-encoding, and httpx forwards the encoded
     # form untouched, so the plain check above would let %2e%2e through.
     if "%2e" in path.lower() or "%2f" in path.lower():
-        raise ValueError(
-            f"Percent-encoded path separators or traversal are not allowed, got {path!r}"
-        )
+        raise ValueError(f"Percent-encoded path separators or traversal are not allowed, got {path!r}")
 
 
 def _extract_error(response: httpx.Response) -> InfisicalError:
@@ -95,9 +93,7 @@ class InfisicalClient:
     def __init__(self, config: Config, http: httpx.AsyncClient | None = None) -> None:
         self._config = config
         self._http = http or httpx.AsyncClient(timeout=TIMEOUT_SECONDS)
-        self._token: str | None = (
-            config.token if config.auth_method == "access-token" else None
-        )
+        self._token: str | None = config.token if config.auth_method == "access-token" else None
         # Without this, two coroutines racing the first call both see `_token is
         # None` and both POST the login endpoint, burning an extra auth round trip
         # and an extra audit-log entry per race.
@@ -140,9 +136,7 @@ class InfisicalClient:
             raise _extract_error(response)
         token = _parse_access_token(response)
         if token is None:
-            raise InfisicalError(
-                response.status_code, "malformed login response: missing accessToken"
-            )
+            raise InfisicalError(response.status_code, "malformed login response: missing accessToken")
         self._token = token
         return self._token
 
@@ -151,9 +145,7 @@ class InfisicalClient:
         if self._config.auth_method != "universal-auth" or self._token is None:
             return None
         try:
-            response = await self._http.post(
-                self._url(RENEW_PATH), json={"accessToken": self._token}
-            )
+            response = await self._http.post(self._url(RENEW_PATH), json={"accessToken": self._token})
         except httpx.HTTPError:
             return None
         if response.status_code >= 400:
@@ -198,12 +190,8 @@ class InfisicalClient:
         params: dict[str, Any] | None,
         json: dict[str, Any] | None,
     ) -> httpx.Response:
-        clean_params = (
-            None if params is None else {k: v for k, v in params.items() if v is not None}
-        )
-        clean_json = (
-            None if json is None else {k: v for k, v in json.items() if v is not None}
-        )
+        clean_params = None if params is None else {k: v for k, v in params.items() if v is not None}
+        clean_json = None if json is None else {k: v for k, v in json.items() if v is not None}
         # Same __context__ concern as _ensure_token: raise after the except
         # block has exited so `exc` (and its Authorization header) is never
         # attached to the raised InfisicalError.

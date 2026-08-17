@@ -37,9 +37,7 @@ def test_conditions_and_inversion_survive_validation():
 
 
 def test_a_bare_string_condition_value_is_accepted():
-    out = validate_permissions(
-        [{"subject": "secrets", "action": "read", "conditions": {"environment": "prod"}}]
-    )
+    out = validate_permissions([{"subject": "secrets", "action": "read", "conditions": {"environment": "prod"}}])
     assert out[0]["conditions"]["environment"] == "prod"
 
 
@@ -55,16 +53,12 @@ def test_action_from_another_subject_is_rejected():
 
 def test_condition_on_a_subject_that_forbids_conditions_is_rejected():
     with pytest.raises(PermissionValidationError):
-        validate_permissions(
-            [{"subject": "role", "action": "read", "conditions": {"environment": "prod"}}]
-        )
+        validate_permissions([{"subject": "role", "action": "read", "conditions": {"environment": "prod"}}])
 
 
 def test_unknown_condition_key_is_rejected():
     with pytest.raises(PermissionValidationError):
-        validate_permissions(
-            [{"subject": "secrets", "action": "read", "conditions": {"planet": "mars"}}]
-        )
+        validate_permissions([{"subject": "secrets", "action": "read", "conditions": {"planet": "mars"}}])
 
 
 def test_unsupported_operator_is_rejected():

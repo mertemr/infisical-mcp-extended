@@ -43,13 +43,9 @@ def register(registry: ToolRegistry) -> None:
     async def get_audit_logs(
         projectId: str | None = None,
         environment: str | None = None,
-        eventType: Annotated[
-            str | None, Field(description="Event name, e.g. 'create-secret'.")
-        ] = None,
+        eventType: Annotated[str | None, Field(description="Event name, e.g. 'create-secret'.")] = None,
         actor: Annotated[str | None, Field(description="Actor id to filter by.")] = None,
-        actorType: Annotated[
-            str | None, Field(description="'user', 'identity' or 'serviceTokenV3'.")
-        ] = None,
+        actorType: Annotated[str | None, Field(description="'user', 'identity' or 'serviceTokenV3'.")] = None,
         secretPath: str | None = None,
         secretKey: str | None = None,
         startDate: Annotated[str | None, Field(description="ISO 8601 timestamp.")] = None,

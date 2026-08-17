@@ -17,9 +17,7 @@ from infisical_mcp.server import build_registry
 
 HOST = "https://app.infisical.com"
 CONTRACT = json.loads(
-    (Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated/api_contract.json").read_text(
-        encoding="utf-8"
-    )
+    (Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated/api_contract.json").read_text(encoding="utf-8")
 )
 
 # Tools whose arguments cannot be synthesised from their schema alone because
@@ -87,9 +85,7 @@ def sample(schema: dict[str, Any], name: str) -> Any:
 
 def arguments_for(schema: dict[str, Any]) -> dict[str, Any]:
     properties = schema.get("properties", {})
-    return {
-        name: sample(properties[name], name) for name in schema.get("required", [])
-    }
+    return {name: sample(properties[name], name) for name in schema.get("required", [])}
 
 
 def test_every_declared_endpoint_exists_in_the_spec():
@@ -107,9 +103,7 @@ def test_every_declared_endpoint_exists_in_the_spec():
 def test_every_tool_declares_at_least_one_endpoint_or_is_local():
     registry = full_registry()
     local = {"describe-permission-subjects", "infisical-api-request"}
-    undeclared = [
-        spec.name for spec in registry.specs if not spec.endpoints and spec.name not in local
-    ]
+    undeclared = [spec.name for spec in registry.specs if not spec.endpoints and spec.name not in local]
     assert undeclared == []
 
 
@@ -138,9 +132,7 @@ def test_readme_tool_counts_are_accurate():
     # expected numbers here without re-checking why the count moved.
     assert len(registry_for("write", "core,secrets").registered_names()) == 32
     assert len(registry_for("admin", "core,secrets").registered_names()) == 46
-    assert (
-        len(registry_for("admin", "core,secrets,syncs,governance").registered_names()) == 61
-    )
+    assert len(registry_for("admin", "core,secrets,syncs,governance").registered_names()) == 61
 
 
 # Computed once at collection; each test still builds its own registry
@@ -165,9 +157,7 @@ async def test_required_fields_are_sent(tool_name):
     schema = registry.schema(tool_name)
 
     with respx.mock(assert_all_called=False) as mock:
-        mock.route(host="app.infisical.com").mock(
-            return_value=httpx.Response(200, json={"ok": True})
-        )
+        mock.route(host="app.infisical.com").mock(return_value=httpx.Response(200, json={"ok": True}))
         result = await registry.handler(tool_name)(**arguments_for(schema))
         assert "error" not in result, f"{tool_name} failed on synthesised arguments: {result}"
         request = mock.calls[0].request

@@ -28,9 +28,7 @@ def register(registry: ToolRegistry) -> None:
         secretPath: str = "/",
         expandSecretReferences: bool = True,
         includeImports: bool = True,
-        recursive: Annotated[
-            bool, Field(description="Include secrets in nested folders.")
-        ] = False,
+        recursive: Annotated[bool, Field(description="Include secrets in nested folders.")] = False,
         tagSlugs: list[str] | None = None,
     ) -> dict[str, Any]:
         """List the secrets in a project environment and path."""
@@ -65,8 +63,7 @@ def register(registry: ToolRegistry) -> None:
             bool,
             Field(
                 description=(
-                    "When the secret is absent, fall back to a matching secret "
-                    "reachable through a secret import."
+                    "When the secret is absent, fall back to a matching secret reachable through a secret import."
                 )
             ),
         ] = True,
@@ -127,9 +124,7 @@ def register(registry: ToolRegistry) -> None:
         environmentSlug: str,
         secretName: str,
         secretValue: str | None = None,
-        newSecretName: Annotated[
-            str | None, Field(description="Rename the secret to this.")
-        ] = None,
+        newSecretName: Annotated[str | None, Field(description="Rename the secret to this.")] = None,
         secretPath: str = "/",
         secretComment: str | None = None,
         tagIds: list[str] | None = None,

@@ -20,9 +20,7 @@ _ACTION_PATHS = {
     "remove": "remove-secrets",
 }
 
-DESTINATION_FIELD = Field(
-    description="Sync destination, e.g. 'github', 'aws-parameter-store', 'vercel'."
-)
+DESTINATION_FIELD = Field(description="Sync destination, e.g. 'github', 'aws-parameter-store', 'vercel'.")
 
 
 def register(registry: ToolRegistry) -> None:
@@ -54,9 +52,7 @@ def register(registry: ToolRegistry) -> None:
         projectId: str,
     ) -> dict[str, Any]:
         """List the configured syncs for one destination."""
-        return await client.request(
-            "GET", f"{BASE}/{destination}", params={"projectId": projectId}
-        )
+        return await client.request("GET", f"{BASE}/{destination}", params={"projectId": projectId})
 
     @registry.tool(
         name="get-secret-sync",
@@ -64,9 +60,7 @@ def register(registry: ToolRegistry) -> None:
         min_mode="read-only",
         endpoints=(("GET", f"{BASE}/{{destination}}/{{syncId}}"),),
     )
-    async def get_secret_sync(
-        destination: Annotated[Destination, DESTINATION_FIELD], syncId: str
-    ) -> dict[str, Any]:
+    async def get_secret_sync(destination: Annotated[Destination, DESTINATION_FIELD], syncId: str) -> dict[str, Any]:
         """Get one secret sync with its configuration and last sync status."""
         return await client.request("GET", f"{BASE}/{destination}/{syncId}")
 
@@ -80,9 +74,7 @@ def register(registry: ToolRegistry) -> None:
         destination: Annotated[Destination, DESTINATION_FIELD],
         name: str,
         projectId: str,
-        connectionId: Annotated[
-            str, Field(description="App connection id; see list-app-connections.")
-        ],
+        connectionId: Annotated[str, Field(description="App connection id; see list-app-connections.")],
         environment: str,
         secretPath: str,
         syncOptions: Annotated[
@@ -160,9 +152,7 @@ def register(registry: ToolRegistry) -> None:
         min_mode="admin",
         endpoints=(("DELETE", f"{BASE}/{{destination}}/{{syncId}}"),),
     )
-    async def delete_secret_sync(
-        destination: Annotated[Destination, DESTINATION_FIELD], syncId: str
-    ) -> dict[str, Any]:
+    async def delete_secret_sync(destination: Annotated[Destination, DESTINATION_FIELD], syncId: str) -> dict[str, Any]:
         """Delete a secret sync. Secrets already pushed to the destination stay there."""
         return await client.request("DELETE", f"{BASE}/{destination}/{syncId}")
 
@@ -199,9 +189,7 @@ def register(registry: ToolRegistry) -> None:
                 "action='remove' deletes the synced secrets at the destination and "
                 "requires INFISICAL_MCP_MODE=admin. Use 'sync' or 'import' otherwise."
             )
-        return await client.request(
-            "POST", f"{BASE}/{destination}/{syncId}/{_ACTION_PATHS[action]}"
-        )
+        return await client.request("POST", f"{BASE}/{destination}/{syncId}/{_ACTION_PATHS[action]}")
 
     @registry.tool(
         name="list-app-connections",

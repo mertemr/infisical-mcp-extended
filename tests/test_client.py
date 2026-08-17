@@ -1,4 +1,5 @@
 import asyncio
+
 import httpx
 import pytest
 import respx
@@ -47,9 +48,7 @@ def test_validate_path_accepts_api_paths():
 
 @respx.mock
 async def test_token_auth_sends_bearer_header():
-    route = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
+    route = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
     client = InfisicalClient(token_config())
     result = await client.request("GET", "/api/v1/projects")
     await client.aclose()
@@ -63,9 +62,7 @@ async def test_universal_auth_logs_in_once_and_reuses_the_token():
     login = respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
         return_value=httpx.Response(200, json={"accessToken": "st.fresh"})
     )
-    listing = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
+    listing = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
     client = InfisicalClient(universal_config())
     await client.request("GET", "/api/v1/projects")
     await client.request("GET", "/api/v1/projects")
@@ -123,25 +120,19 @@ async def test_a_second_401_surfaces_as_an_error_without_looping():
 @respx.mock
 async def test_errors_carry_status_message_and_request_id_only():
     respx.get(f"{HOST}/api/v1/projects/p1").mock(
-        return_value=httpx.Response(
-            403, json={"message": "forbidden", "requestId": "req-42", "statusCode": 403}
-        )
+        return_value=httpx.Response(403, json={"message": "forbidden", "requestId": "req-42", "statusCode": 403})
     )
     client = InfisicalClient(token_config())
     with pytest.raises(InfisicalError) as excinfo:
         await client.request("GET", "/api/v1/projects/p1")
     await client.aclose()
 
-    assert excinfo.value.as_dict() == {
-        "error": {"status": 403, "message": "forbidden", "requestId": "req-42"}
-    }
+    assert excinfo.value.as_dict() == {"error": {"status": 403, "message": "forbidden", "requestId": "req-42"}}
 
 
 @respx.mock
 async def test_error_text_never_contains_the_bearer_token():
-    respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(500, text="upstream exploded")
-    )
+    respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(500, text="upstream exploded"))
     client = InfisicalClient(token_config())
     with pytest.raises(InfisicalError) as excinfo:
         await client.request("GET", "/api/v1/projects")
@@ -154,21 +145,15 @@ async def test_error_text_never_contains_the_bearer_token():
 
 @respx.mock
 async def test_custom_host_url_is_honoured():
-    respx.get("https://vault.acme.dev/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
-    client = InfisicalClient(
-        token_config(INFISICAL_HOST_URL="https://vault.acme.dev/api")
-    )
+    respx.get("https://vault.acme.dev/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
+    client = InfisicalClient(token_config(INFISICAL_HOST_URL="https://vault.acme.dev/api"))
     assert await client.request("GET", "/api/v1/projects") == {"projects": []}
     await client.aclose()
 
 
 @respx.mock
 async def test_none_valued_params_and_body_fields_are_dropped():
-    route = respx.post(f"{HOST}/api/v4/secrets/DB_URL").mock(
-        return_value=httpx.Response(200, json={"secret": {}})
-    )
+    route = respx.post(f"{HOST}/api/v4/secrets/DB_URL").mock(return_value=httpx.Response(200, json={"secret": {}}))
     client = InfisicalClient(token_config())
     await client.request(
         "POST",
@@ -220,12 +205,8 @@ async def test_a_transport_failure_during_renewal_surfaces_the_original_401():
     respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
         return_value=httpx.Response(200, json={"accessToken": "st.old"})
     )
-    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(
-        side_effect=httpx.ConnectError("boom")
-    )
-    listing = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(401, json={"message": "expired"})
-    )
+    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(side_effect=httpx.ConnectError("boom"))
+    listing = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(401, json={"message": "expired"}))
     client = InfisicalClient(universal_config())
     with pytest.raises(InfisicalError) as excinfo:
         await client.request("GET", "/api/v1/projects")
@@ -243,12 +224,8 @@ async def test_a_renewal_response_missing_access_token_surfaces_the_original_401
     respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
         return_value=httpx.Response(200, json={"accessToken": "st.old"})
     )
-    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(
-        return_value=httpx.Response(200, json={"message": "ok"})
-    )
-    listing = respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(401, json={"message": "expired"})
-    )
+    renew = respx.post(f"{HOST}/api/v1/auth/token/renew").mock(return_value=httpx.Response(200, json={"message": "ok"}))
+    listing = respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(401, json={"message": "expired"}))
     client = InfisicalClient(universal_config())
     with pytest.raises(InfisicalError) as excinfo:
         await client.request("GET", "/api/v1/projects")
@@ -274,9 +251,7 @@ async def test_concurrent_first_calls_log_in_only_once():
     login = respx.post(f"{HOST}/api/v1/auth/universal-auth/login").mock(
         return_value=httpx.Response(200, json={"accessToken": "st.fresh"})
     )
-    respx.get(f"{HOST}/api/v1/projects").mock(
-        return_value=httpx.Response(200, json={"projects": []})
-    )
+    respx.get(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"projects": []}))
     client = InfisicalClient(universal_config())
     await asyncio.gather(*(client.request("GET", "/api/v1/projects") for _ in range(5)))
     await client.aclose()

@@ -25,9 +25,7 @@ def register(registry: ToolRegistry) -> None:
             Literal["secret-manager", "cert-manager", "kms", "ssh", "all"],
             Field(description="Filter by project type. 'all' returns every project."),
         ] = "all",
-        includeRoles: Annotated[
-            bool, Field(description="Include each project's roles in the response.")
-        ] = False,
+        includeRoles: Annotated[bool, Field(description="Include each project's roles in the response.")] = False,
     ) -> dict[str, Any]:
         """List every project this identity can reach, with ids, slugs and environments."""
         return await client.request(
@@ -63,12 +61,8 @@ def register(registry: ToolRegistry) -> None:
         ],
         description: str | None = None,
         slug: str | None = None,
-        projectTemplate: Annotated[
-            str | None, Field(description="Name of a project template to apply.")
-        ] = None,
-        kmsKeyId: Annotated[
-            str | None, Field(description="Defaults to Infisical's own KMS when omitted.")
-        ] = None,
+        projectTemplate: Annotated[str | None, Field(description="Name of a project template to apply.")] = None,
+        kmsKeyId: Annotated[str | None, Field(description="Defaults to Infisical's own KMS when omitted.")] = None,
         shouldCreateDefaultEnvs: Annotated[
             bool | None, Field(description="Create dev/staging/prod automatically.")
         ] = None,
@@ -104,18 +98,12 @@ def register(registry: ToolRegistry) -> None:
         autoCapitalization: Annotated[
             bool | None, Field(description="Uppercase new secret keys automatically.")
         ] = None,
-        hasDeleteProtection: Annotated[
-            bool | None, Field(description="Block deletion of this project.")
-        ] = None,
+        hasDeleteProtection: Annotated[bool | None, Field(description="Block deletion of this project.")] = None,
         enforceEncryptedSecretManagerSecretMetadata: bool | None = None,
-        secretSharing: Annotated[
-            bool | None, Field(description="Allow sharing secrets from this project.")
-        ] = None,
+        secretSharing: Annotated[bool | None, Field(description="Allow sharing secrets from this project.")] = None,
         showSnapshotsLegacy: bool | None = None,
         secretDetectionIgnoreValues: list[str] | None = None,
-        pitVersionLimit: Annotated[
-            int | None, Field(description="How many point-in-time versions to retain.")
-        ] = None,
+        pitVersionLimit: Annotated[int | None, Field(description="How many point-in-time versions to retain.")] = None,
     ) -> dict[str, Any]:
         """Update a project's name, slug or settings. Only supplied fields change."""
         return await client.request(
@@ -127,9 +115,7 @@ def register(registry: ToolRegistry) -> None:
                 "slug": slug,
                 "autoCapitalization": autoCapitalization,
                 "hasDeleteProtection": hasDeleteProtection,
-                "enforceEncryptedSecretManagerSecretMetadata": (
-                    enforceEncryptedSecretManagerSecretMetadata
-                ),
+                "enforceEncryptedSecretManagerSecretMetadata": (enforceEncryptedSecretManagerSecretMetadata),
                 "secretSharing": secretSharing,
                 "showSnapshotsLegacy": showSnapshotsLegacy,
                 "secretDetectionIgnoreValues": secretDetectionIgnoreValues,

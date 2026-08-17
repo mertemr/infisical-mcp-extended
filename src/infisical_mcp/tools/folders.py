@@ -103,9 +103,7 @@ def register(registry: ToolRegistry) -> None:
         environment: str,
         folderIdOrName: str,
         path: str = "/",
-        forceDelete: Annotated[
-            bool | None, Field(description="Delete even when the folder is not empty.")
-        ] = None,
+        forceDelete: Annotated[bool | None, Field(description="Delete even when the folder is not empty.")] = None,
     ) -> dict[str, Any]:
         """Delete a folder and the secrets inside it."""
         return await client.request(
@@ -125,9 +123,7 @@ def register(registry: ToolRegistry) -> None:
         min_mode="read-only",
         endpoints=(("GET", "/api/v2/secret-imports"),),
     )
-    async def list_secret_imports(
-        projectId: str, environment: str, path: str = "/"
-    ) -> dict[str, Any]:
+    async def list_secret_imports(projectId: str, environment: str, path: str = "/") -> dict[str, Any]:
         """List the secret imports pulling secrets into a path."""
         return await client.request(
             "GET",
@@ -144,12 +140,8 @@ def register(registry: ToolRegistry) -> None:
     async def create_secret_import(
         projectId: str,
         environment: Annotated[str, Field(description="Environment that receives the secrets.")],
-        importFromEnvironment: Annotated[
-            str, Field(description="Environment the secrets are pulled from.")
-        ],
-        importFromPath: Annotated[
-            str, Field(description="Path the secrets are pulled from.")
-        ] = "/",
+        importFromEnvironment: Annotated[str, Field(description="Environment the secrets are pulled from.")],
+        importFromPath: Annotated[str, Field(description="Path the secrets are pulled from.")] = "/",
         path: Annotated[str, Field(description="Path that receives the secrets.")] = "/",
         isReplication: Annotated[
             bool | None,
@@ -207,14 +199,10 @@ def register(registry: ToolRegistry) -> None:
     async def create_project_tag(
         projectId: str,
         slug: str,
-        color: Annotated[
-            str, Field(description="Hex colour such as '#ff0000'. The API has no default.")
-        ],
+        color: Annotated[str, Field(description="Hex colour such as '#ff0000'. The API has no default.")],
     ) -> dict[str, Any]:
         """Create a secret tag in a project."""
-        return await client.request(
-            "POST", f"/api/v1/projects/{projectId}/tags", json={"slug": slug, "color": color}
-        )
+        return await client.request("POST", f"/api/v1/projects/{projectId}/tags", json={"slug": slug, "color": color})
 
     @registry.tool(
         name="delete-project-tag",
@@ -224,6 +212,4 @@ def register(registry: ToolRegistry) -> None:
     )
     async def delete_project_tag(projectId: str, tagId: str) -> dict[str, Any]:
         """Delete a secret tag."""
-        return await client.request(
-            "DELETE", f"/api/v1/projects/{projectId}/tags/{tagId}"
-        )
+        return await client.request("DELETE", f"/api/v1/projects/{projectId}/tags/{tagId}")

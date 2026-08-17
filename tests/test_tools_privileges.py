@@ -3,12 +3,12 @@ import json
 import httpx
 import pytest
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import privileges
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 BASE = "/api/v2/identity-project-additional-privilege"
@@ -38,9 +38,7 @@ def test_writes_require_admin_mode():
 
 @respx.mock
 async def test_listing_sends_both_required_query_parameters():
-    route = respx.get(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privileges": []})
-    )
+    route = respx.get(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privileges": []}))
     registry = make_registry()
     await tool(registry, "list-identity-privileges")(projectId="p1", identityId="i1")
 
@@ -51,9 +49,7 @@ async def test_listing_sends_both_required_query_parameters():
 
 @respx.mock
 async def test_a_permanent_privilege_sends_is_temporary_false():
-    route = respx.post(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.post(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -69,9 +65,7 @@ async def test_a_permanent_privilege_sends_is_temporary_false():
 
 @respx.mock
 async def test_a_temporary_privilege_assembles_the_full_type_object():
-    route = respx.post(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.post(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -94,9 +88,7 @@ async def test_a_temporary_privilege_assembles_the_full_type_object():
 
 @respx.mock
 async def test_a_temporary_privilege_without_a_range_is_rejected():
-    route = respx.post(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.post(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     result = await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -111,9 +103,7 @@ async def test_a_temporary_privilege_without_a_range_is_rejected():
 
 @respx.mock
 async def test_an_invalid_permission_is_rejected_before_the_request():
-    route = respx.post(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.post(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     result = await tool(registry, "create-identity-privilege")(
         projectId="p1",
@@ -127,9 +117,7 @@ async def test_an_invalid_permission_is_rejected_before_the_request():
 
 @respx.mock
 async def test_delete_uses_the_privilege_id_path():
-    route = respx.delete(f"{HOST}{BASE}/pr1").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.delete(f"{HOST}{BASE}/pr1").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     await tool(registry, "delete-identity-privilege")(id="pr1")
     assert route.call_count == 1
@@ -137,9 +125,7 @@ async def test_delete_uses_the_privilege_id_path():
 
 @respx.mock
 async def test_update_sends_slug_permissions_and_type():
-    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     await tool(registry, "update-identity-privilege")(
         id="pr1",
@@ -171,9 +157,7 @@ async def test_update_without_is_temporary_is_rejected():
 async def test_update_with_temporary_access_preserves_the_window_on_rename():
     """A rename (slug + permissions) combined with the existing temporary
     window must resend that window verbatim, not fall back to permanent."""
-    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     await tool(registry, "update-identity-privilege")(
         id="pr1",
@@ -195,9 +179,7 @@ async def test_update_with_temporary_access_preserves_the_window_on_rename():
 
 @respx.mock
 async def test_update_with_temporary_without_range_is_rejected_before_request():
-    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     result = await tool(registry, "update-identity-privilege")(
         id="pr1",
@@ -213,9 +195,7 @@ async def test_update_with_temporary_without_range_is_rejected_before_request():
 
 @respx.mock
 async def test_update_with_invalid_permission_is_rejected_before_the_request():
-    route = respx.patch(f"{HOST}{BASE}/pr1").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.patch(f"{HOST}{BASE}/pr1").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     result = await tool(registry, "update-identity-privilege")(
         id="pr1",
@@ -229,9 +209,7 @@ async def test_update_with_invalid_permission_is_rejected_before_the_request():
 
 @respx.mock
 async def test_temporary_privilege_without_start_time_is_rejected():
-    route = respx.post(f"{HOST}{BASE}").mock(
-        return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}})
-    )
+    route = respx.post(f"{HOST}{BASE}").mock(return_value=httpx.Response(200, json={"privilege": {"id": "pr1"}}))
     registry = make_registry()
     result = await tool(registry, "create-identity-privilege")(
         projectId="p1",

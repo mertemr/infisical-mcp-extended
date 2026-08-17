@@ -1,11 +1,11 @@
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import members
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -39,9 +39,7 @@ async def test_listing_users_hits_the_membership_endpoint():
         return_value=httpx.Response(200, json={"memberships": []})
     )
     registry = make_registry()
-    assert await tool(registry, "list-project-members")(projectId="p1", type="user") == {
-        "memberships": []
-    }
+    assert await tool(registry, "list-project-members")(projectId="p1", type="user") == {"memberships": []}
     assert route.call_count == 1
 
 
@@ -83,9 +81,7 @@ async def test_adding_a_user_posts_emails_and_role_slugs():
         return_value=httpx.Response(200, json={"memberships": []})
     )
     registry = make_registry()
-    await tool(registry, "add-project-member")(
-        projectId="p1", type="user", emails=["a@b.com"], roleSlugs=["member"]
-    )
+    await tool(registry, "add-project-member")(projectId="p1", type="user", emails=["a@b.com"], roleSlugs=["member"])
     body = route.calls[0].request.content
     assert b"a@b.com" in body and b"member" in body
 
@@ -98,9 +94,7 @@ async def test_adding_a_user_without_emails_or_usernames_is_rejected():
 
 async def test_adding_an_identity_without_a_member_id_is_rejected():
     registry = make_registry()
-    result = await tool(registry, "add-project-member")(
-        projectId="p1", type="identity", roles=[{"role": "viewer"}]
-    )
+    result = await tool(registry, "add-project-member")(projectId="p1", type="identity", roles=[{"role": "viewer"}])
     assert "memberId" in result["error"]["message"]
 
 
@@ -147,9 +141,7 @@ async def test_removing_a_user_sends_emails_in_the_body():
         return_value=httpx.Response(200, json={"memberships": []})
     )
     registry = make_registry()
-    await tool(registry, "remove-project-member")(
-        projectId="p1", type="user", emails=["a@b.com"]
-    )
+    await tool(registry, "remove-project-member")(projectId="p1", type="user", emails=["a@b.com"])
     assert b"a@b.com" in route.calls[0].request.content
 
 
@@ -169,7 +161,5 @@ async def test_the_legacy_invite_tool_still_works():
         return_value=httpx.Response(200, json={"memberships": []})
     )
     registry = make_registry()
-    await tool(registry, "invite-members-to-project")(
-        projectId="p1", emails=["a@b.com"], roleSlugs=["member"]
-    )
+    await tool(registry, "invite-members-to-project")(projectId="p1", emails=["a@b.com"], roleSlugs=["member"])
     assert route.call_count == 1

@@ -22,9 +22,7 @@ def _build_type(
     if not temporary_range:
         raise ValueError("isTemporary=true requires temporaryRange, e.g. '1h' or '1d'")
     if not temporary_access_start_time:
-        raise ValueError(
-            "isTemporary=true requires temporaryAccessStartTime as an ISO 8601 timestamp"
-        )
+        raise ValueError("isTemporary=true requires temporaryAccessStartTime as an ISO 8601 timestamp")
     return {
         "isTemporary": True,
         "temporaryMode": "relative",
@@ -45,9 +43,7 @@ def register(registry: ToolRegistry) -> None:
     async def list_identity_privileges(projectId: str, identityId: str) -> dict[str, Any]:
         """List the extra permissions a machine identity holds in a project,
         beyond whatever its assigned roles grant."""
-        return await client.request(
-            "GET", BASE, params={"projectId": projectId, "identityId": identityId}
-        )
+        return await client.request("GET", BASE, params={"projectId": projectId, "identityId": identityId})
 
     @registry.tool(
         name="create-identity-privilege",
@@ -60,9 +56,7 @@ def register(registry: ToolRegistry) -> None:
         identityId: str,
         permissions: Annotated[list[dict[str, Any]], Field(description=PERMISSIONS_ARG_DESCRIPTION)],
         slug: str | None = None,
-        isTemporary: Annotated[
-            bool, Field(description="True grants time-boxed access that expires.")
-        ] = False,
+        isTemporary: Annotated[bool, Field(description="True grants time-boxed access that expires.")] = False,
         temporaryRange: Annotated[
             str | None, Field(description="TTL such as '1h' or '1d'. Required when isTemporary.")
         ] = None,

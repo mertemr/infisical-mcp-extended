@@ -1,11 +1,11 @@
 import httpx
 import respx
+from mcp.server.mcpserver import MCPServer
 
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.registry import ToolRegistry
 from infisical_mcp.tools import roles
-from mcp.server.mcpserver import MCPServer
 
 HOST = "https://app.infisical.com"
 
@@ -96,9 +96,7 @@ async def test_create_project_role_rejects_a_condition_on_a_bare_subject():
         projectId="p1",
         slug="bad",
         name="Bad",
-        permissions=[
-            {"subject": "role", "action": "read", "conditions": {"environment": "prod"}}
-        ],
+        permissions=[{"subject": "role", "action": "read", "conditions": {"environment": "prod"}}],
     )
     assert "error" in result
 
@@ -110,9 +108,7 @@ async def test_get_project_role_uses_the_slug_endpoint():
     )
     registry = make_registry()
     fn = registry.handler("get-project-role")
-    assert await fn(projectId="p1", roleSlug="prod-reader") == {
-        "role": {"slug": "prod-reader"}
-    }
+    assert await fn(projectId="p1", roleSlug="prod-reader") == {"role": {"slug": "prod-reader"}}
     assert route.call_count == 1
 
 
@@ -142,9 +138,7 @@ async def test_delete_project_role_returns_the_api_payload():
 
 @respx.mock
 async def test_api_errors_surface_as_error_payloads():
-    respx.get(f"{HOST}/api/v1/projects/p1/roles").mock(
-        return_value=httpx.Response(403, json={"message": "forbidden"})
-    )
+    respx.get(f"{HOST}/api/v1/projects/p1/roles").mock(return_value=httpx.Response(403, json={"message": "forbidden"}))
     registry = make_registry()
     fn = registry.handler("list-project-roles")
     assert (await fn(projectId="p1"))["error"]["status"] == 403
