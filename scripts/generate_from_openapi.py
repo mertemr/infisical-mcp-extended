@@ -18,6 +18,7 @@ import httpx
 
 DEFAULT_SPEC_URL = "https://app.infisical.com/api/docs/json"
 ROLE_PATH = "/api/v1/projects/{projectId}/roles"
+ORG_ROLE_PATH = "/api/v1/organization/roles"
 OUT_DIR = Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated"
 
 HEADER = '''"""Generated from Infisical's OpenAPI spec. Do not edit by hand.
@@ -38,9 +39,6 @@ class SubjectSpec:
     actions: tuple[str, ...]
     conditions: dict[str, tuple[str, ...]]
     inverted: bool
-
-
-PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
 '''
 
 
@@ -77,6 +75,7 @@ def _condition_operators(node: dict[str, Any]) -> tuple[str, ...]:
 
 def build_permission_catalog(
     spec: dict[str, Any],
+    role_path: str = ROLE_PATH,
 ) -> tuple[dict[str, dict[str, Any]], tuple[str, ...]]:
     """Split the role-permission variants into usable subjects and deprecated no-ops.
 
@@ -86,7 +85,7 @@ def build_permission_catalog(
     for those; they are excluded from the catalog rather than shipped with an
     empty action set, which would make Literal[spec.actions] unbuildable.
     """
-    body = spec["paths"][ROLE_PATH]["post"]["requestBody"]["content"]["application/json"]
+    body = spec["paths"][role_path]["post"]["requestBody"]["content"]["application/json"]
     variants = body["schema"]["properties"]["permissions"]["items"]
     variants = variants.get("anyOf") or variants.get("oneOf") or [variants]
 
@@ -126,8 +125,8 @@ def build_permission_catalog(
     return catalog, tuple(sorted(deprecated))
 
 
-def render_catalog(catalog: dict[str, dict[str, Any]]) -> str:
-    lines = [HEADER]
+def render_catalog(catalog: dict[str, dict[str, Any]], name: str = "PERMISSION_SUBJECTS") -> str:
+    lines = [f"\n\n{name}: dict[str, SubjectSpec] = {{"]
     for subject in sorted(catalog):
         entry = catalog[subject]
         lines.append(f"    {subject!r}: SubjectSpec(")
@@ -200,19 +199,29 @@ def build_api_contract(spec: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--spec-url", default=DEFAULT_SPEC_URL)
+    parser.add_argument("--spec-file", type=Path, help="Read a downloaded spec instead of fetching it.")
     args = parser.parse_args()
 
-    spec = httpx.get(args.spec_url, timeout=120.0, follow_redirects=True).json()
+    if args.spec_file:
+        spec = json.loads(args.spec_file.read_text(encoding="utf-8"))
+    else:
+        spec = httpx.get(args.spec_url, timeout=120.0, follow_redirects=True).json()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "__init__.py").write_text("", encoding="utf-8")
 
     catalog, deprecated = build_permission_catalog(spec)
+    org_catalog, org_deprecated = build_permission_catalog(spec, ORG_ROLE_PATH)
     destinations = collect_segments(spec, "/api/v1/secret-syncs/")
+    rotation_types = collect_segments(spec, "/api/v2/secret-rotations/")
     rendered = (
-        render_catalog(catalog)
+        HEADER
+        + render_catalog(catalog)
         + f"\nDEPRECATED_SUBJECTS: tuple[str, ...] = {deprecated!r}\n"
+        + render_catalog(org_catalog, "ORG_PERMISSION_SUBJECTS")
+        + f"\nORG_DEPRECATED_SUBJECTS: tuple[str, ...] = {org_deprecated!r}\n"
         + f"\n\nSYNC_DESTINATIONS: tuple[str, ...] = {destinations!r}\n"
+        + f"\n\nROTATION_TYPES: tuple[str, ...] = {rotation_types!r}\n"
     )
     (OUT_DIR / "permission_catalog.py").write_text(rendered, encoding="utf-8")
 
@@ -221,7 +230,9 @@ def main() -> None:
 
     print(
         f"{len(catalog)} permission subjects, {len(deprecated)} deprecated, "
-        f"{len(contract)} API paths, {len(destinations)} sync destinations"
+        f"{len(org_catalog)} org permission subjects, "
+        f"{len(contract)} API paths, {len(destinations)} sync destinations, "
+        f"{len(rotation_types)} rotation types"
     )
 
 

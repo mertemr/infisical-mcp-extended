@@ -19,7 +19,21 @@ class SubjectSpec:
 
 
 PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
-
+    'agent-vault-access-bundles': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'manage-members'),
+        conditions={},
+        inverted=True,
+    ),
+    'agent-vault-proxies': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'issue-token', 'revoke'),
+        conditions={},
+        inverted=True,
+    ),
+    'agent-vault-sessions': SubjectSpec(
+        actions=('read', 'create', 'revoke'),
+        conditions={},
+        inverted=True,
+    ),
     'app-connections': SubjectSpec(
         actions=('read-app-connections', 'create-app-connections', 'edit-app-connections', 'delete-app-connections', 'connect-app-connections', 'rotate-credentials'),
         conditions={
@@ -38,7 +52,12 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         inverted=False,
     ),
     'audit-logs': SubjectSpec(
-        actions=('read',),
+        actions=('read', 'edit'),
+        conditions={},
+        inverted=False,
+    ),
+    'certificate-application': SubjectSpec(
+        actions=('read', 'list', 'create'),
         conditions={},
         inverted=False,
     ),
@@ -213,7 +232,7 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         inverted=True,
     ),
     'pki-syncs': SubjectSpec(
-        actions=('read', 'create', 'edit', 'delete', 'sync-certificates', 'import-certificates', 'remove-certificates', 'set-post-sync-command'),
+        actions=('read', 'create', 'edit', 'delete', 'sync-certificates', 'import-certificates', 'remove-certificates', 'set-post-sync-command', 'set-health-check-command', 'set-target-host'),
         conditions={
             'name': ('$eq', '$ne', '$in', '$glob'),
             'subscriberName': ('$eq', '$ne', '$in', '$glob'),
@@ -314,6 +333,11 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         },
         inverted=True,
     ),
+    'secret-validation-rules': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
     'secrets': SubjectSpec(
         actions=('read', 'describeSecret', 'readValue', 'create', 'edit', 'delete'),
         conditions={
@@ -355,4 +379,180 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
 DEPRECATED_SUBJECTS: tuple[str, ...] = ('mcp-activity-logs', 'mcp-endpoints', 'mcp-servers', 'ssh-certificate-authorities', 'ssh-certificate-templates', 'ssh-certificates', 'ssh-host-groups', 'ssh-hosts')
 
 
-SYNC_DESTINATIONS: tuple[str, ...] = ('1password', 'aws-parameter-store', 'aws-secrets-manager', 'azure-app-configuration', 'azure-devops', 'azure-entra-id-scim', 'azure-key-vault', 'bitbucket', 'camunda', 'checkly', 'chef', 'circleci', 'cloud-66', 'cloudflare-pages', 'cloudflare-workers', 'databricks', 'devin', 'digital-ocean-app-platform', 'external-infisical', 'flyio', 'gcp-secret-manager', 'github', 'gitlab', 'hashicorp-vault', 'hasura-cloud', 'heroku', 'humanitec', 'laravel-forge', 'netlify', 'northflank', 'oci-vault', 'octopus-deploy', 'ona', 'ovh', 'qovery', 'railway', 'render', 'rundeck', 'snowflake', 'spacelift', 'supabase', 'teamcity', 'terraform-cloud', 'travis-ci', 'trigger-dev', 'vercel', 'windmill', 'zabbix')
+ORG_PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
+    'app-connections': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'connect', 'rotate-credentials'),
+        conditions={
+            'connectionId': ('$eq', '$ne', '$in'),
+        },
+        inverted=True,
+    ),
+    'audit-logs': SubjectSpec(
+        actions=('read', 'edit'),
+        conditions={},
+        inverted=False,
+    ),
+    'billing': SubjectSpec(
+        actions=('read', 'manage-billing'),
+        conditions={},
+        inverted=False,
+    ),
+    'certificate-manager': SubjectSpec(
+        actions=('read', 'manage-instance', 'manage-settings'),
+        conditions={},
+        inverted=False,
+    ),
+    'email-domains': SubjectSpec(
+        actions=('read', 'create', 'verify-domain', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'gateway': SubjectSpec(
+        actions=('create-gateways', 'list-gateways', 'edit-gateways', 'delete-gateways', 'attach-gateways', 'revoke-gateway-access'),
+        conditions={},
+        inverted=False,
+    ),
+    'gateway-pool': SubjectSpec(
+        actions=('create-gateway-pools', 'list-gateway-pools', 'edit-gateway-pools', 'delete-gateway-pools', 'attach-gateway-pools'),
+        conditions={},
+        inverted=False,
+    ),
+    'github-org-sync': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'github-org-sync-manual': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'groups': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'grant-privileges', 'add-identities', 'add-members', 'remove-members', 'remove-identities'),
+        conditions={},
+        inverted=False,
+    ),
+    'honey-tokens': SubjectSpec(
+        actions=('setup',),
+        conditions={},
+        inverted=False,
+    ),
+    'identity': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'grant-privileges', 'revoke-auth', 'edit-auth', 'create-token', 'get-token', 'delete-token'),
+        conditions={},
+        inverted=False,
+    ),
+    'incident-contact': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'kmip': SubjectSpec(
+        actions=('proxy',),
+        conditions={},
+        inverted=False,
+    ),
+    'kmip-server': SubjectSpec(
+        actions=('create-kmip-servers', 'list-kmip-servers', 'edit-kmip-servers', 'delete-kmip-servers', 'revoke-kmip-server-access'),
+        conditions={},
+        inverted=False,
+    ),
+    'kms': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'ldap': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'machine-identity-auth-template': SubjectSpec(
+        actions=('list-templates', 'edit-templates', 'create-templates', 'delete-templates', 'unlink-templates', 'attach-templates'),
+        conditions={},
+        inverted=False,
+    ),
+    'member': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'grant-privileges'),
+        conditions={},
+        inverted=False,
+    ),
+    'oauth-clients': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'organization-admin-console': SubjectSpec(
+        actions=('access-all-projects',),
+        conditions={},
+        inverted=False,
+    ),
+    'project': SubjectSpec(
+        actions=('create', 'request-access'),
+        conditions={},
+        inverted=False,
+    ),
+    'project-templates': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'relay': SubjectSpec(
+        actions=('create-relays', 'list-relays', 'edit-relays', 'delete-relays', 'revoke-relay-access'),
+        conditions={},
+        inverted=False,
+    ),
+    'role': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'scim': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'secret-scanning': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'secret-share': SubjectSpec(
+        actions=('manage-settings',),
+        conditions={},
+        inverted=False,
+    ),
+    'secrets-management-insights': SubjectSpec(
+        actions=('read', 'generate-report', 'delete-report', 'search-all-secret-values'),
+        conditions={},
+        inverted=False,
+    ),
+    'settings': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=False,
+    ),
+    'sso': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'bypass-sso-enforcement'),
+        conditions={},
+        inverted=False,
+    ),
+    'sub-organization': SubjectSpec(
+        actions=('create', 'edit', 'delete', 'direct-access', 'link-group'),
+        conditions={},
+        inverted=False,
+    ),
+    'workspace': SubjectSpec(
+        actions=('create',),
+        conditions={},
+        inverted=False,
+    ),
+}
+
+ORG_DEPRECATED_SUBJECTS: tuple[str, ...] = ()
+
+
+SYNC_DESTINATIONS: tuple[str, ...] = ('1password', 'aws-parameter-store', 'aws-secrets-manager', 'azure-app-configuration', 'azure-devops', 'azure-entra-id-scim', 'azure-key-vault', 'bitbucket', 'camunda', 'checkly', 'chef', 'circleci', 'cloud-66', 'cloudflare-pages', 'cloudflare-secrets-store', 'cloudflare-workers', 'databricks', 'daytona', 'devin', 'digital-ocean-app-platform', 'external-infisical', 'flyio', 'gcp-secret-manager', 'github', 'gitlab', 'hashicorp-vault', 'hasura-cloud', 'heroku', 'humanitec', 'keeper-password-manager', 'laravel-forge', 'netlify', 'northflank', 'oci-vault', 'octopus-deploy', 'ona', 'ovh', 'qovery', 'railway', 'render', 'rundeck', 'snowflake', 'spacelift', 'supabase', 'teamcity', 'terraform-cloud', 'travis-ci', 'trigger-dev', 'vercel', 'windmill', 'zabbix')
+
+
+ROTATION_TYPES: tuple[str, ...] = ('auth0-client-secret', 'aws-iam-user-secret', 'azure-client-secret', 'cloudflare-api-token', 'cloudflare-r2-access-key', 'convex-access-key', 'databricks-service-principal-secret', 'datadog-api-key', 'datadog-application-key-secret', 'dbt-service-token', 'fireworks-api-key', 'gcp-service-account-key', 'hp-ilo-local-account', 'ldap-password', 'litellm-api-key', 'mongodb-credentials', 'mssql-credentials', 'mysql-credentials', 'okta-client-secret', 'open-router-api-key', 'openai-service-account', 'oracledb-credentials', 'postgres-credentials', 'redis-credentials', 'salesforce-oauth-credentials', 'snowflake-user-key-pair', 'stripe-api-key', 'supabase-api-key', 'unix-linux-local-account', 'windows-local-account')

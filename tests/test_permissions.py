@@ -89,7 +89,7 @@ def test_glob_is_rejected_on_a_key_that_does_not_support_it():
 
 def test_describe_subjects_returns_the_whole_catalog():
     described = describe_subjects()
-    assert len(described["subjects"]) == 51
+    assert len(described["subjects"]) == 56
     assert described["operators"]["$glob"]
 
 
