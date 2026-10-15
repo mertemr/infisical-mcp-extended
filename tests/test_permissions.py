@@ -2,7 +2,9 @@ import pytest
 
 from infisical_mcp.permissions import (
     PermissionValidationError,
+    describe_org_subjects,
     describe_subjects,
+    dump_org_permissions,
     validate_permissions,
 )
 
@@ -115,3 +117,45 @@ def test_secrets_carries_the_legacy_read_note():
 def test_subjects_without_a_legacy_action_have_no_note():
     described = describe_subjects("role")["subjects"]["role"]
     assert "legacyActions" not in described
+
+
+def test_an_org_only_action_round_trips():
+    out = dump_org_permissions([{"subject": "member", "action": ["read", "grant-privileges"]}])
+    assert out == [{"subject": "member", "action": ["read", "grant-privileges"]}]
+
+
+def test_org_conditions_survive_validation():
+    out = dump_org_permissions(
+        [{"subject": "app-connections", "action": "connect", "conditions": {"connectionId": {"$in": ["c1"]}}}]
+    )
+    assert out[0]["conditions"] == {"connectionId": {"$in": ["c1"]}}
+
+
+def test_a_project_subject_is_rejected_for_an_org_role():
+    with pytest.raises(PermissionValidationError, match="describe-org-permission-subjects"):
+        dump_org_permissions([{"subject": "secrets", "action": "read"}])
+
+
+def test_a_project_action_on_a_shared_subject_is_rejected_for_an_org_role():
+    # app-connections exists in both catalogs, with different action names.
+    validate_permissions([{"subject": "app-connections", "action": "read-app-connections"}])
+    with pytest.raises(PermissionValidationError):
+        dump_org_permissions([{"subject": "app-connections", "action": "read-app-connections"}])
+
+
+def test_describe_org_subjects_returns_the_org_catalog():
+    described = describe_org_subjects()
+    assert len(described["subjects"]) == 33
+    assert "secrets" not in described["subjects"]
+    assert "legacyActions" not in described["subjects"]["member"]
+
+
+def test_describe_org_subjects_rejects_a_project_subject():
+    with pytest.raises(PermissionValidationError):
+        describe_org_subjects("secrets")
+
+
+def test_org_and_project_model_names_do_not_collide():
+    from infisical_mcp.permissions import _ADAPTER, _ORG_ADAPTER
+
+    assert not set(_ADAPTER.json_schema()["$defs"]) & set(_ORG_ADAPTER.json_schema()["$defs"])
