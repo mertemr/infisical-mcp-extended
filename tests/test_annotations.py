@@ -17,7 +17,7 @@ def full_registry():
             "INFISICAL_AUTH_METHOD": "access-token",
             "INFISICAL_TOKEN": "st.abc",
             "INFISICAL_MCP_MODE": "admin",
-            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance",
+            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance,org,kms",
         }
     )
     return build_registry(config, InfisicalClient(config))

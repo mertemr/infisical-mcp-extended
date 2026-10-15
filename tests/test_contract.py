@@ -10,7 +10,7 @@ import httpx
 import pytest
 import respx
 
-from infisical_mcp._generated.permission_catalog import SYNC_DESTINATIONS
+from infisical_mcp._generated.permission_catalog import ROTATION_TYPES, SYNC_DESTINATIONS
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.server import build_registry
@@ -44,17 +44,19 @@ def full_registry():
             "INFISICAL_AUTH_METHOD": "access-token",
             "INFISICAL_TOKEN": "st.abc",
             "INFISICAL_MCP_MODE": "admin",
-            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance",
+            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance,org,kms",
         }
     )
     return build_registry(config, InfisicalClient(config))
 
 
 def expand(path: str) -> list[str]:
-    """Sync paths are literal per destination, so expand the placeholder."""
-    if "{destination}" not in path:
-        return [path]
-    return [path.replace("{destination}", d) for d in SYNC_DESTINATIONS]
+    """Sync and rotation paths are literal per type, so expand the placeholder."""
+    if "{destination}" in path:
+        return [path.replace("{destination}", d) for d in SYNC_DESTINATIONS]
+    if "{rotationType}" in path:
+        return [path.replace("{rotationType}", t) for t in ROTATION_TYPES]
+    return [path]
 
 
 def sample(schema: dict[str, Any], name: str) -> Any:

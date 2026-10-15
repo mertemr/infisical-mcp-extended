@@ -10,7 +10,7 @@ Mode = Literal["read-only", "write", "admin"]
 AuthMethod = Literal["universal-auth", "access-token"]
 
 MODE_ORDER: tuple[Mode, ...] = ("read-only", "write", "admin")
-TOOLSETS: tuple[str, ...] = ("core", "secrets", "syncs", "governance")
+TOOLSETS: tuple[str, ...] = ("core", "secrets", "syncs", "governance", "org", "kms")
 
 DEFAULT_HOST_URL = "https://app.infisical.com"
 _TRUTHY = {"1", "true", "yes", "on"}
