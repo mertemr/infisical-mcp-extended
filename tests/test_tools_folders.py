@@ -30,9 +30,51 @@ def tool(registry, name):
     return registry.handler(name)
 
 
-def test_read_only_mode_keeps_just_the_listings():
+def test_read_only_mode_keeps_just_the_reads():
     names = set(make_registry(mode="read-only").registered_names())
-    assert names == {"list-folders", "list-secret-imports", "list-project-tags"}
+    assert names == {
+        "list-folders",
+        "get-folder",
+        "list-secret-imports",
+        "list-project-tags",
+        "get-project-tag-by-slug",
+    }
+
+
+def test_every_folder_import_and_tag_write_is_available_in_write_mode():
+    registry = make_registry(mode="write")
+    assert set(registry.registered_names()) == {spec.name for spec in registry.specs}
+
+
+@respx.mock
+async def test_batch_folder_update_accepts_models_and_dicts_without_nulls():
+    route = respx.patch(f"{HOST}/api/v2/folders/batch").mock(return_value=httpx.Response(200, json={"folders": []}))
+    registry = make_registry()
+    await tool(registry, "update-folders-batch")(
+        projectId="p1",
+        folders=[
+            folders.FolderUpdate(id="f1", environment="prod", name="billing"),
+            {"id": "f2", "environment": "dev", "name": "ops", "description": "team"},
+        ],
+    )
+    assert json.loads(route.calls[0].request.content) == {
+        "projectId": "p1",
+        "folders": [
+            {"id": "f1", "environment": "prod", "name": "billing", "path": "/"},
+            {"id": "f2", "environment": "dev", "name": "ops", "description": "team"},
+        ],
+    }
+
+
+@respx.mock
+async def test_update_secret_import_sends_only_the_supplied_import_fields():
+    route = respx.patch(f"{HOST}/api/v2/secret-imports/si1").mock(
+        return_value=httpx.Response(200, json={"secretImport": {}})
+    )
+    registry = make_registry()
+    await tool(registry, "update-secret-import")(projectId="p1", environment="prod", secretImportId="si1", position=2)
+    body = json.loads(route.calls[0].request.content)
+    assert body == {"projectId": "p1", "environment": "prod", "path": "/", "import": {"position": 2}}
 
 
 @respx.mock
