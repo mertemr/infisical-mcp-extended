@@ -1,12 +1,13 @@
 # Infisical MCP Extended
 
-An MCP server for administering Infisical: projects, environments,
-memberships, secret syncs, and project roles with fine-grained conditional
-permissions.
+An MCP server for administering Infisical: projects, environments, secrets,
+dynamic secrets and rotations, memberships, secret syncs, organization roles,
+groups and machine identities, KMS keys, and project roles with fine-grained
+conditional permissions — plus read-only reports of who can reach which secrets.
 
 It is an **unofficial** drop-in replacement for the official `@infisical/mcp`
-server — same tool names, same environment variables — with roughly six times the
-surface. See [Not affiliated with Infisical](#not-affiliated-with-infisical).
+server — same tool names, same environment variables — with roughly fifteen times
+the surface. See [Not affiliated with Infisical](#not-affiliated-with-infisical).
 
 **One deliberate exception.** `invite-members-to-project` grants project
 access, so it is gated at `admin` mode rather than the default `write`. It is
@@ -80,22 +81,48 @@ Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
 | `INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET` | — | required for `universal-auth` |
 | `INFISICAL_HOST_URL` | `https://app.infisical.com` | self-hosted base URL |
 | `INFISICAL_MCP_MODE` | `write` | `read-only`, `write` or `admin` |
-| `INFISICAL_MCP_TOOLSETS` | `core,secrets` | any of `core`, `secrets`, `syncs`, `governance` |
+| `INFISICAL_MCP_TOOLSETS` | `core,secrets` | any of `core`, `secrets`, `syncs`, `governance`, `org`, `kms` |
 | `INFISICAL_REDACT_SECRET_VALUES` | `false` | mask secret values in responses — see below |
+
+`core` is projects, environments, project roles, members and identity
+privileges. `secrets` is secrets, folders, imports, tags, validation rules,
+dynamic secrets and rotations. `syncs` is secret syncs and app connections.
+`governance` is audit logs, project templates and the access audits. `org` is
+organization roles and members, groups and machine identities. `kms` is KMS keys
+and the cryptographic operations on them.
 
 ### What redaction covers
 
 With `INFISICAL_REDACT_SECRET_VALUES=true`:
 
-- **Secret reads** (`list-secrets`, `get-secret`) mask the `secretValue` of every
-  secret and of every secret reached through an import. Keys, paths, tags,
-  comments and metadata are left intact, so the model can still reason about
-  what exists without seeing values.
-- **Dynamic-secret leases** (`create-dynamic-secret-lease`) mask the whole `data`
-  and `config` containers. A lease's credential keys are provider-specific — a
-  postgres lease returns a username and password, an AWS one an access key pair —
-  so there is no single scalar key to match on. Lease metadata (`id`, `expireAt`,
-  `status`) survives.
+- **Secrets** (`list-secrets`, `get-secret`, `get-secret-by-id`, and the
+  responses of `create-secret`, `update-secret`, `delete-secret` and the three
+  `*-secrets-batch` tools) mask the `secretValue` of every secret and of every
+  secret reached through an import. The three reads also mask the `value` of
+  metadata entries marked `isEncrypted`. Keys, paths, tags, comments and
+  unencrypted metadata are left intact, so the model can still reason about what
+  exists without seeing values.
+- **Reference trees** (`get-secret-reference-tree`,
+  `get-secret-reference-dependency-tree`) also mask the `value` of every node and
+  the expanded top-level value.
+- **Dynamic secrets** (`get-dynamic-secret`, `update-dynamic-secret`) mask the
+  provider `inputs`, which hold the root credentials leases are minted with.
+- **Dynamic-secret leases** (`create-dynamic-secret-lease`,
+  `list-dynamic-secret-leases`, `get-dynamic-secret-lease`,
+  `renew-dynamic-secret-lease`) mask the whole `data` and `config` containers. A
+  lease's credential keys are provider-specific — a postgres lease returns a
+  username and password, an AWS one an access key pair — so there is no single
+  scalar key to match on. Lease metadata (`id`, `expireAt`, `status`) survives.
+- **Rotation credentials** (`get-rotation-generated-credentials`) mask the whole
+  `generatedCredentials` container, for the same reason; `activeIndex`,
+  `rotationId` and `type` survive.
+- **Machine-identity credentials**: `create-identity-client-secret` masks
+  `clientSecret` and `create-identity-token` masks `accessToken`. The credential
+  is still minted, but nobody ever sees it, so it is unusable — revoke it, or mint
+  credentials you intend to use with redaction off. `get-identity-auth-method`
+  masks a Kubernetes auth `tokenReviewerJwt`.
+- **KMS** (`decrypt-with-kms-key`) masks the returned `plaintext`. Ciphertext,
+  signatures, MACs and public keys are not masked.
 
 It does **not** touch anything else. Notably, `infisical-api-request` responses
 are returned verbatim: it can reach any endpoint, so there is no reliable shape to
@@ -109,20 +136,25 @@ Mode filtering happens at registration: a tool above the current mode is not
 registered and cannot be called.
 
 - **`read-only`** — GET only.
-- **`write`** — secrets, folders, imports, tags, projects, environments,
-  dynamic secrets, syncs. 32 tools with the default toolsets.
+- **`write`** — secrets (including batch, move and duplicate), folders,
+  imports, tags, projects, environments, dynamic secrets and leases, secret
+  rotations, syncs, and KMS keys with their encrypt, decrypt, sign, verify and
+  MAC operations. 63 tools with the default toolsets.
 - **`admin`** — adds roles, memberships, privileges, project settings,
-  environment and project deletion, sync deletion, templates. 46 tools with
-  the default toolsets, 61 with every toolset enabled.
+  environment and project deletion and environment restore, sync deletion,
+  templates, secret validation rules, rotation deletion and KMS key deletion,
+  and with the `org` toolset every change to org roles, org members, groups,
+  machine identities and their universal auth, client secrets and tokens. 82
+  tools with the default toolsets, 154 with every toolset enabled.
 
 `infisical-api-request` is registered at every mode, but GET is the only
 method it allows below `admin`; any other method through it requires
 `INFISICAL_MCP_MODE=admin`, the same gate as the dedicated role, membership
 and privilege tools, since it can reach those same endpoints.
 
-Everything that can grant access — roles, memberships, privileges — requires
-`admin`, which is not the default. A server running with defaults cannot give
-an agent new permissions.
+Everything that can grant access — roles, memberships, privileges, groups,
+machine identities and their credentials — requires `admin`, which is not the
+default. A server running with defaults cannot give an agent new permissions.
 
 ### How the gate is enforced, and where it stops
 
@@ -151,7 +183,7 @@ rather than as the boundary.
 ### Tool annotations
 
 Every tool ships MCP annotations so a client can group them in its permission UI
-instead of filing all 61 under one heading:
+instead of filing all 154 under one heading:
 
 | Annotation | Set when |
 |---|---|
@@ -160,8 +192,8 @@ instead of filing all 61 under one heading:
 | `idempotentHint` | every method it uses is GET, PUT, PATCH or DELETE |
 | `openWorldHint` | the tool reaches Infisical at all |
 
-At `admin` with every toolset enabled that splits the 61 tools into 23 read-only,
-13 plain writes and 25 destructive.
+At `admin` with every toolset enabled that splits the 154 tools into 63 read-only,
+35 plain writes and 56 destructive.
 
 `destructiveHint` covering the whole `admin` tier is deliberate. Creating a role is
 not destructive in the narrow sense, but it changes who can read the organisation's
@@ -175,7 +207,7 @@ from its mode would advertise a mutating tool as read-only.
 
 Roles are the reason this project exists. The flow:
 
-1. `describe-permission-subjects` — 51 subjects, each with its own actions,
+1. `describe-permission-subjects` — 56 subjects, each with its own actions,
    condition keys and operators.
 2. `create-project-role` — the permission argument is schema-checked, so an
    action or condition that does not belong to the subject is rejected before
@@ -198,11 +230,68 @@ Operators: `$eq`, `$ne`, `$in`, `$glob`, `$all` (tags), `$elemMatch`
 (metadata). Which ones apply depends on the subject and the condition key —
 `describe-permission-subjects` is authoritative.
 
+Organization roles (`create-org-role`, `update-org-role`, in the `org` toolset)
+work the same way against a separate catalog of 33 org subjects, whose actions
+differ from the project ones. `describe-org-permission-subjects` lists them, and
+org role permissions are validated against it before the request goes out.
+
+## Auditing access
+
+Two read-only tools in the `governance` toolset answer "who can reach what":
+
+- `audit-org-access` — every user, machine identity and group in the
+  organization with its org role, each org role's permissions, and findings such
+  as org admins, identities holding org admin, custom roles and pending or
+  inactive members. Org admins can grant themselves access to any project, so
+  start here.
+- `audit-project-access` — one project's roles, user, identity and group
+  memberships and identity additional privileges, evaluated into a matrix of
+  who can `describeSecret`, `readValue`, `create`, `edit` and `delete` secrets in
+  each environment (optionally per folder with `includeFolders`, and per group
+  member with `expandGroups`).
+
+Both are conservative. A matrix cell is `full`, `partial` (the constraints are
+quoted verbatim), `conditional` (it depends on secret name or tags) or `verify`
+when it cannot be decided — a role whose permissions could not be read, glob
+syntax the evaluator does not translate, or allow and deny rules that only a
+human can reconcile. Rules apply in order and the last match wins, as in
+Infisical. An unconditional rule that overrides another role's (or another
+privilege's) rules makes the cell `verify`, because Infisical fixes no order
+between them, and so does one that overrides earlier rules only through a
+`$glob` match. `$glob` matches are marked approximate. Expired temporary grants
+are listed but grant nothing; a temporary grant with no end time makes its cells
+`verify`. What the API does not expose, or what could not be
+read, is listed under `notCollected` rather than silently omitted.
+
+Both issue GET requests only, so they run at `read-only`.
+
 ## Not covered by dedicated tools
 
-Webhooks and secret-approval policies are absent from Infisical's published
-OpenAPI spec, so no verified tools exist for them. Reach them with
+Absent from Infisical's published OpenAPI spec, so no verified tools exist:
+webhooks, secret-approval and access-request policies, secret versions and
+snapshots, external KMS, user additional privileges, and a listing of a
+project's legacy service tokens. If your instance has them, reach them with
 `infisical-api-request`.
+
+In the spec, but left to `infisical-api-request` on purpose:
+
+- KMS private-key export, bulk private-key export and bulk key import — they
+  would put raw key material in the model's context.
+- Attaching, updating and revoking identity auth methods other than universal
+  auth (AWS, GCP, Azure, Kubernetes, OIDC, JWT, LDAP and the rest);
+  `get-identity-auth-method` reads all of them.
+- Project-scoped identities, sub-organizations, SCIM, SSO and LDAP configuration.
+- Audit log settings (`/api/v1/projects/{projectId}/audit-log-settings` and the
+  organization equivalent).
+- Moving, reconciling and credential-checking a secret rotation, and
+  Kubernetes-specific lease creation.
+- Certificate management (PKI), SSH, secret scanning and the legacy integrations.
+- Legacy `/api/v1`, `/api/v3` and `/workspace` aliases of endpoints the tools
+  already cover.
+
+Unset arguments are never sent, so a field the API clears with an explicit
+`null` (a secret reminder, a dynamic secret's `maxTTL`, a validation rule's
+environment scope) cannot be cleared through the dedicated tools either.
 
 ## Regenerating from the OpenAPI spec
 
@@ -212,6 +301,10 @@ When Infisical ships new subjects, actions or endpoints:
 uv run python scripts/generate_from_openapi.py
 uv run pytest
 ```
+
+Pass `--spec-file path/to/openapi.json` to generate from a downloaded spec
+instead of fetching it, or `--spec-url` to fetch it from somewhere other than
+`https://app.infisical.com/api/docs/json`.
 
 Review the diff in `src/infisical_mcp/_generated/` and commit it.
 
