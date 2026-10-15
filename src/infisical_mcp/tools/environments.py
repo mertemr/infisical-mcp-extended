@@ -29,6 +29,26 @@ def register(registry: ToolRegistry) -> None:
         return {"environments": await _environments(projectId)}
 
     @registry.tool(
+        name="get-environment",
+        toolset="core",
+        min_mode="read-only",
+        endpoints=(("GET", "/api/v1/projects/{projectId}/environments/{envId}"),),
+    )
+    async def get_environment(projectId: str, id: str) -> dict[str, Any]:
+        """Get one environment of a project by its id."""
+        return await client.request("GET", f"/api/v1/projects/{projectId}/environments/{id}")
+
+    @registry.tool(
+        name="get-environment-by-slug",
+        toolset="core",
+        min_mode="read-only",
+        endpoints=(("GET", "/api/v1/projects/{projectId}/environments/slug/{envSlug}"),),
+    )
+    async def get_environment_by_slug(projectId: str, envSlug: str) -> dict[str, Any]:
+        """Get one environment of a project by its slug, e.g. 'prod'."""
+        return await client.request("GET", f"/api/v1/projects/{projectId}/environments/slug/{envSlug}")
+
+    @registry.tool(
         name="create-environment",
         toolset="core",
         min_mode="write",
@@ -116,8 +136,10 @@ def register(registry: ToolRegistry) -> None:
     async def delete_environment(projectId: str, id: str) -> dict[str, Any]:
         """Delete an environment and every secret it holds from an Infisical project.
 
-        Removes one environment permanently, together with its secrets, folders and
-        secret imports. This cannot be undone.
+        Removes one environment together with its secrets, folders and secret
+        imports. Current Infisical soft-deletes it and purges it after a grace
+        period, during which restore-environment brings it back; older self-hosted
+        instances delete it permanently, so treat this as irreversible.
 
         Anything reading that environment slug — a secret sync, a CI pipeline, an
         application at boot — starts failing as soon as it is gone. Call
@@ -125,3 +147,22 @@ def register(registry: ToolRegistry) -> None:
         environment's id and not its slug.
         """
         return await client.request("DELETE", f"/api/v1/projects/{projectId}/environments/{id}")
+
+    @registry.tool(
+        name="restore-environment",
+        toolset="core",
+        min_mode="admin",
+        endpoints=(("POST", "/api/v1/projects/{projectId}/environments/{id}/restore"),),
+    )
+    async def restore_environment(
+        projectId: str,
+        id: Annotated[
+            str, Field(description="Id of the soft-deleted environment, from deletedEnvironments in get-project.")
+        ],
+    ) -> dict[str, Any]:
+        """Restore a soft-deleted environment with its secrets, folders and imports.
+
+        Only works before the grace period ends. Its secrets become readable again
+        to everyone whose role covers the environment.
+        """
+        return await client.request("POST", f"/api/v1/projects/{projectId}/environments/{id}/restore")
