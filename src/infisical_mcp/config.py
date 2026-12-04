@@ -7,12 +7,14 @@ from dataclasses import dataclass
 from typing import Literal
 
 Mode = Literal["read-only", "write", "admin"]
-AuthMethod = Literal["universal-auth", "access-token"]
+AuthMethod = Literal["universal-auth", "access-token", "infisical-cli"]
+AUTH_METHODS: tuple[AuthMethod, ...] = ("universal-auth", "access-token", "infisical-cli")
 
 MODE_ORDER: tuple[Mode, ...] = ("read-only", "write", "admin")
 TOOLSETS: tuple[str, ...] = ("core", "secrets", "syncs", "governance", "org", "kms")
 
 DEFAULT_HOST_URL = "https://app.infisical.com"
+DEFAULT_CLI_PATH = "infisical"
 _TRUTHY = {"1", "true", "yes", "on"}
 
 
@@ -37,12 +39,13 @@ class Config:
     mode: Mode
     toolsets: frozenset[str]
     redact_secret_values: bool
+    cli_path: str = DEFAULT_CLI_PATH
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Config:
         auth_method = (env.get("INFISICAL_AUTH_METHOD") or "universal-auth").strip()
-        if auth_method not in ("universal-auth", "access-token"):
-            raise ConfigError(f"INFISICAL_AUTH_METHOD must be 'universal-auth' or 'access-token', got {auth_method!r}")
+        if auth_method not in AUTH_METHODS:
+            raise ConfigError(f"INFISICAL_AUTH_METHOD must be one of {', '.join(AUTH_METHODS)}, got {auth_method!r}")
 
         token = (env.get("INFISICAL_TOKEN") or "").strip() or None
         client_id = (env.get("INFISICAL_UNIVERSAL_AUTH_CLIENT_ID") or "").strip() or None
@@ -87,6 +90,7 @@ class Config:
             mode=mode,  # type: ignore[arg-type]
             toolsets=toolsets,
             redact_secret_values=redact in _TRUTHY,
+            cli_path=(env.get("INFISICAL_CLI_PATH") or "").strip() or DEFAULT_CLI_PATH,
         )
 
     def is_enabled(self, toolset: str, min_mode: Mode) -> bool:
