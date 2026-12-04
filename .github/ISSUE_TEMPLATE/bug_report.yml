@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in this server does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project is not affiliated with Infisical. Security problems go to
+        private vulnerability reporting (see SECURITY.md), not here.
+        **Never paste real credentials, tokens or secret values.**
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: The tool name, for example `create-project-role`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The tool call arguments (with dummy values) and the response or error.
+  - type: input
+    id: config
+    attributes:
+      label: Configuration
+      description: "INFISICAL_MCP_MODE, INFISICAL_MCP_TOOLSETS, auth method, Infisical Cloud or self-hosted (and version)"
+  - type: input
+    id: version
+    attributes:
+      label: Commit or tag
