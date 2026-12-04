@@ -10,8 +10,9 @@ uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
 Append `@<tag-or-commit>` to the URL to pin a version.
 
 The examples below authenticate with a **machine identity** using universal
-auth. Replace `<client-id>` and `<client-secret>` with the identity's
-credentials. For other ways to authenticate, and for `INFISICAL_HOST_URL`,
+auth, the recommended setup. Replace `<client-id>` and `<client-secret>` with
+the identity's credentials. To act as yourself instead, see
+[Logging in as yourself](#logging-in-as-yourself). For `INFISICAL_HOST_URL`,
 `INFISICAL_MCP_MODE` and `INFISICAL_MCP_TOOLSETS`, see
 [Configuration](README.md#configuration); add them as further environment
 variables in the same way.
@@ -156,6 +157,43 @@ CLI for some account tiers on 18 June 2026.
 cursor.com, so no install link or file format could be confirmed for this
 guide. If you get it working, a pull request with the method and a link to
 Cursor's documentation is welcome.
+
+## Logging in as yourself
+
+Instead of a machine identity, the server can use your own Infisical CLI
+session. Log in once with the [Infisical CLI](https://infisical.com/docs/cli/overview):
+
+```bash
+infisical login --domain https://app.infisical.com
+```
+
+Then, in any client above, replace the three authentication variables with:
+
+```text
+INFISICAL_AUTH_METHOD=infisical-cli
+INFISICAL_HOST_URL=https://app.infisical.com
+```
+
+For example, in Claude Code:
+
+```bash
+claude mcp add infisical \
+  -e INFISICAL_AUTH_METHOD=infisical-cli \
+  -e INFISICAL_HOST_URL=https://app.infisical.com \
+  -- uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
+```
+
+No secret goes into the client's configuration. When the session ends, tools
+answer with an error that says to run `infisical login`; log in again and the
+server picks up the new session without a restart. If the client cannot find
+`infisical` on its `PATH` (Claude Desktop often cannot), add
+`INFISICAL_CLI_PATH` with the absolute path from `which infisical`.
+
+Alternatively, pass your session token directly with
+`INFISICAL_AUTH_METHOD=access-token` and
+`INFISICAL_TOKEN=<output of infisical user get token --plain>`. It is not
+renewed and sits in plain text in the configuration; see
+[Authentication](README.md#authentication).
 
 ## Other clients
 
