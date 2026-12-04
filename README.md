@@ -1,13 +1,78 @@
 # Infisical MCP Extended
 
-An MCP server for administering Infisical: projects, environments, secrets,
-dynamic secrets and rotations, memberships, secret syncs, organization roles,
-groups and machine identities, KMS keys, and project roles with fine-grained
-conditional permissions — plus read-only reports of who can reach which secrets.
+An unofficial [Model Context Protocol](https://modelcontextprotocol.io) server
+that lets an AI agent **administer** Infisical, not only read and write secrets:
+projects, environments, folders, secrets, dynamic secrets and rotations,
+memberships, project and organization roles with fine-grained conditional
+permissions, groups, machine identities, secret syncs, KMS keys, audit logs, and
+read-only reports of who can reach which secrets.
 
-It is an **unofficial** drop-in replacement for the official `@infisical/mcp`
-server — same tool names, same environment variables — with roughly fifteen times
-the surface. See [Not affiliated with Infisical](#not-affiliated-with-infisical).
+It is a drop-in replacement for the official `@infisical/mcp` server: it keeps
+the same tool names and the same authentication variables, so an existing
+configuration keeps working when you swap the command. See
+[Not affiliated with Infisical](#not-affiliated-with-infisical).
+
+## Why "Extended"
+
+The official server exposes **11 tools**, all centred on secrets and project
+bootstrap. It cannot fetch, update or delete a single project, list or change
+environments, delete a folder, or touch roles, memberships, identities, syncs or
+KMS at all. This server
+exposes **154 tools** with every toolset enabled at `admin` mode, and every one of
+the official tool names is among them.
+
+| Area | Official `@infisical/mcp` | This server |
+|---|---:|---:|
+| Secrets (CRUD, by id, batch, move, duplicate, reference trees) | 5 | 13 |
+| Folders, secret imports and tags | 2 | 16 |
+| Projects | 2 | 6 |
+| Environments | 1 | 7 |
+| Project members | 1 | 5 |
+| Project roles and the permission catalog | — | 6 |
+| Identity additional privileges | — | 4 |
+| Secret validation rules | — | 4 |
+| Dynamic secrets and leases | — | 10 |
+| Secret rotations | — | 10 |
+| Secret syncs and app connections | — | 9 |
+| Audit logs and project templates | — | 6 |
+| Access audits (who can reach which secrets) | — | 2 |
+| Organization roles, members and groups | — | 24 |
+| Machine identities, universal auth, client secrets, tokens | — | 16 |
+| KMS keys and cryptographic operations | — | 15 |
+| Generic API request (escape hatch) | — | 1 |
+| **Total** | **11** | **154** |
+
+How these numbers were obtained:
+
+- **This server**: the tools registered with `INFISICAL_MCP_MODE=admin` and
+  `INFISICAL_MCP_TOOLSETS=core,secrets,syncs,governance,org,kms`, grouped by the
+  module in `src/infisical_mcp/tools/` that defines them. With the defaults
+  (`write` mode, `core,secrets` toolsets) 63 tools are registered.
+- **Official server**: the `AvailableTools` enum in `src/index.ts` of
+  [Infisical/infisical-mcp-server](https://github.com/Infisical/infisical-mcp-server)
+  at commit `505cf21` (November 2026): `create-secret`, `delete-secret`,
+  `update-secret`, `list-secrets`, `get-secret`, `create-project`,
+  `create-environment`, `create-folder`, `list-folders`,
+  `invite-members-to-project`, `list-projects`. The official server may have
+  grown since; check its source for the current list.
+
+Other differences that matter in practice:
+
+| | Official `@infisical/mcp` | This server |
+|---|---|---|
+| Language and licence | TypeScript, Apache-2.0 | Python, MIT |
+| Runtime | `npx` | `uvx` (no clone, no package registry) |
+| Privilege gate | per-tool allow list (`INFISICAL_ENABLED_TOOLS`) | `read-only` / `write` / `admin` modes plus toolsets |
+| Role permissions | — | schema-checked against Infisical's permission catalog before the request is sent |
+| Secret masking | `INFISICAL_MASK_SECRET_VALUES` | `INFISICAL_REDACT_SECRET_VALUES` (wider coverage, see below) |
+| Anything else in the API | — | `infisical-api-request`, confined to `/api/` and gated by mode |
+
+**Compatibility notes.** The shared variables are `INFISICAL_AUTH_METHOD`,
+`INFISICAL_TOKEN`, `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID`,
+`INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET` and `INFISICAL_HOST_URL`. The official
+server's `INFISICAL_ENABLED_TOOLS`, `INFISICAL_MASK_SECRET_VALUES` and
+`INFISICAL_AUDIT_LOG` are not read here; use `INFISICAL_MCP_MODE`,
+`INFISICAL_MCP_TOOLSETS` and `INFISICAL_REDACT_SECRET_VALUES` instead.
 
 **One deliberate exception.** `invite-members-to-project` grants project
 access, so it is gated at `admin` mode rather than the default `write`. It is
@@ -28,9 +93,9 @@ requires. No endorsement or affiliation is implied.
 **No code is shared with the official server.** This one was written from scratch
 in Python against Infisical's published REST API and OpenAPI specification, and is
 MIT licensed (see [LICENSE](LICENSE)); the official server is TypeScript and
-Apache-2.0. What it deliberately does share is the *interface* — the same ten tool
-names, the same argument names and the same environment variables — so an existing
-configuration keeps working when you swap the command.
+Apache-2.0. What it deliberately does share is the *interface* — the same tool
+names, the same argument names and the same authentication variables — so an
+existing configuration keeps working when you swap the command.
 
 Bugs, gaps and design choices here are this project's, not Infisical's. Please
 report them on [this repository's
@@ -315,6 +380,11 @@ uv run pytest
 ```
 
 No test needs credentials or network access.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as
+described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## Licence
 
