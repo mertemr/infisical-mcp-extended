@@ -69,6 +69,16 @@ async def test_get_project_fetches_a_single_project():
 
 
 @respx.mock
+async def test_get_project_by_slug_uses_the_slug_path():
+    route = respx.get(f"{HOST}/api/v1/projects/slug/my-proj").mock(
+        return_value=httpx.Response(200, json={"project": {"id": "p1", "slug": "my-proj"}})
+    )
+    registry = make_registry()
+    await tool(registry, "get-project-by-slug")(slug="my-proj")
+    assert route.call_count == 1
+
+
+@respx.mock
 async def test_create_project_maps_description_to_the_api_field():
     route = respx.post(f"{HOST}/api/v1/projects").mock(return_value=httpx.Response(200, json={"project": {"id": "p1"}}))
     registry = make_registry()
@@ -91,6 +101,26 @@ async def test_update_project_sends_only_supplied_settings():
     await tool(registry, "update-project")(projectId="p1", hasDeleteProtection=True)
     body = json.loads(route.calls[0].request.content)
     assert body == {"hasDeleteProtection": True}
+
+
+@respx.mock
+async def test_update_project_sends_audit_log_retention_and_detection_ignores():
+    route = respx.patch(f"{HOST}/api/v1/projects/p1").mock(
+        return_value=httpx.Response(200, json={"project": {"id": "p1"}})
+    )
+    registry = make_registry()
+    await tool(registry, "update-project")(
+        projectId="p1", auditLogsRetentionDays=90, secretDetectionIgnoreValues=["dummy"]
+    )
+    body = json.loads(route.calls[0].request.content)
+    assert body == {"auditLogsRetentionDays": 90, "secretDetectionIgnoreValues": ["dummy"]}
+
+
+def test_project_type_enums_follow_the_spec_and_keep_ssh():
+    registry = make_registry(mode="read-only")
+    assert "get-project-by-slug" in registry.registered_names()
+    listing = registry.schema("list-projects")["properties"]["type"]["enum"]
+    assert {"secret-scanning", "pam", "agent-vault", "ssh", "all"} <= set(listing)
 
 
 @respx.mock

@@ -1,4 +1,4 @@
-"""Dynamic secrets, their leases, and secret rotations.
+"""Dynamic secrets and their leases.
 
 Every dynamic-secret endpoint identifies the project by SLUG, not id. That is
 Infisical's API, not a choice made here.
@@ -16,6 +16,10 @@ from ..registry import ToolRegistry
 BASE = "/api/v1/dynamic-secrets"
 
 PROJECT_SLUG = Field(description="Project SLUG, not its id. list-projects returns the slug of each project.")
+
+# A dynamic secret's provider `inputs` hold the credentials it mints leases with
+# (a database admin password, a cloud access key), in provider-specific shapes.
+PROVIDER_INPUT_KEYS = frozenset({"inputs"})
 
 
 def register(registry: ToolRegistry) -> None:
@@ -62,7 +66,7 @@ def register(registry: ToolRegistry) -> None:
                     "Provider configuration, shaped as {'type': ..., 'inputs': {...}}. "
                     "Shapes differ per provider (postgres, aws-iam, kubernetes, …); "
                     "see Infisical's dynamic secret documentation, or inspect an "
-                    "existing one with list-dynamic-secrets."
+                    "existing one with get-dynamic-secret."
                 )
             ),
         ],
@@ -87,6 +91,78 @@ def register(registry: ToolRegistry) -> None:
                 "usernameTemplate": usernameTemplate,
             },
         )
+
+    @registry.tool(
+        name="get-dynamic-secret",
+        toolset="secrets",
+        min_mode="read-only",
+        endpoints=(("GET", f"{BASE}/{{name}}"),),
+    )
+    async def get_dynamic_secret(
+        projectSlug: Annotated[str, PROJECT_SLUG],
+        environmentSlug: str,
+        name: str,
+        path: str = "/",
+    ) -> dict[str, Any]:
+        """Get one dynamic secret with its TTLs and provider configuration.
+
+        The provider inputs carry the credentials leases are minted with. They
+        are masked when INFISICAL_REDACT_SECRET_VALUES is enabled.
+        """
+        result = await client.request(
+            "GET",
+            f"{BASE}/{name}",
+            params={"projectSlug": projectSlug, "environmentSlug": environmentSlug, "path": path},
+        )
+        return redact(result, should_redact, PROVIDER_INPUT_KEYS)
+
+    @registry.tool(
+        name="update-dynamic-secret",
+        toolset="secrets",
+        min_mode="write",
+        endpoints=(("PATCH", f"{BASE}/{{name}}"),),
+    )
+    async def update_dynamic_secret(
+        projectSlug: Annotated[str, PROJECT_SLUG],
+        environmentSlug: str,
+        name: str,
+        path: str = "/",
+        newName: str | None = None,
+        defaultTTL: str | None = None,
+        maxTTL: str | None = None,
+        inputs: Annotated[
+            dict[str, Any] | None,
+            Field(description="Partial provider configuration, merged into the stored one."),
+        ] = None,
+        metadata: list[dict[str, Any]] | None = None,
+        usernameTemplate: str | None = None,
+    ) -> dict[str, Any]:
+        """Update a dynamic secret. Only supplied fields change.
+
+        metadata, when given, replaces the whole metadata list. Provider inputs in
+        the response are masked when INFISICAL_REDACT_SECRET_VALUES is enabled.
+        """
+        changes = {
+            "newName": newName,
+            "defaultTTL": defaultTTL,
+            "maxTTL": maxTTL,
+            "inputs": inputs,
+            "metadata": metadata,
+            "usernameTemplate": usernameTemplate,
+        }
+        result = await client.request(
+            "PATCH",
+            f"{BASE}/{name}",
+            json={
+                "projectSlug": projectSlug,
+                "environmentSlug": environmentSlug,
+                "path": path,
+                # The client only drops top-level Nones; a null maxTTL or
+                # usernameTemplate inside `data` would clear the stored value.
+                "data": {key: value for key, value in changes.items() if value is not None},
+            },
+        )
+        return redact(result, should_redact, PROVIDER_INPUT_KEYS)
 
     @registry.tool(
         name="delete-dynamic-secret",
@@ -177,14 +253,73 @@ def register(registry: ToolRegistry) -> None:
         )
 
     @registry.tool(
-        name="list-secret-rotations",
+        name="list-dynamic-secret-leases",
         toolset="secrets",
         min_mode="read-only",
-        endpoints=(("GET", "/api/v2/secret-rotations"),),
+        endpoints=(("GET", f"{BASE}/{{name}}/leases"),),
     )
-    async def list_secret_rotations(projectId: str) -> dict[str, Any]:
-        """List the configured secret rotations in a project.
+    async def list_dynamic_secret_leases(
+        projectSlug: Annotated[str, PROJECT_SLUG],
+        environmentSlug: str,
+        name: Annotated[str, Field(description="Dynamic secret name.")],
+        path: str = "/",
+    ) -> dict[str, Any]:
+        """List the outstanding leases of a dynamic secret, with their expiry."""
+        result = await client.request(
+            "GET",
+            f"{BASE}/{name}/leases",
+            params={"projectSlug": projectSlug, "environmentSlug": environmentSlug, "path": path},
+        )
+        return redact(result, should_redact, LEASE_CREDENTIAL_KEYS)
 
-        Unlike the dynamic-secret tools, this one takes the project id.
+    @registry.tool(
+        name="get-dynamic-secret-lease",
+        toolset="secrets",
+        min_mode="read-only",
+        endpoints=(("GET", f"{BASE}/leases/{{leaseId}}"),),
+    )
+    async def get_dynamic_secret_lease(
+        projectSlug: Annotated[str, PROJECT_SLUG],
+        environmentSlug: str,
+        leaseId: str,
+        path: str = "/",
+    ) -> dict[str, Any]:
+        """Get one lease with its expiry and the dynamic secret it belongs to.
+
+        The lease config is masked when INFISICAL_REDACT_SECRET_VALUES is enabled.
         """
-        return await client.request("GET", "/api/v2/secret-rotations", params={"projectId": projectId})
+        result = await client.request(
+            "GET",
+            f"{BASE}/leases/{leaseId}",
+            params={"projectSlug": projectSlug, "environmentSlug": environmentSlug, "path": path},
+        )
+        return redact(result, should_redact, LEASE_CREDENTIAL_KEYS)
+
+    @registry.tool(
+        name="renew-dynamic-secret-lease",
+        toolset="secrets",
+        min_mode="write",
+        endpoints=(("POST", f"{BASE}/leases/{{leaseId}}/renew"),),
+    )
+    async def renew_dynamic_secret_lease(
+        projectSlug: Annotated[str, PROJECT_SLUG],
+        environmentSlug: str,
+        leaseId: str,
+        ttl: Annotated[
+            str | None,
+            Field(description="Added to the current expiry, e.g. '1h'. The total cannot exceed the maxTTL."),
+        ] = None,
+        path: str = "/",
+    ) -> dict[str, Any]:
+        """Extend a lease's expiry so its credential stays valid longer."""
+        result = await client.request(
+            "POST",
+            f"{BASE}/leases/{leaseId}/renew",
+            json={
+                "projectSlug": projectSlug,
+                "environmentSlug": environmentSlug,
+                "ttl": ttl,
+                "path": path,
+            },
+        )
+        return redact(result, should_redact, LEASE_CREDENTIAL_KEYS)

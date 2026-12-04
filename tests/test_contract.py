@@ -10,7 +10,7 @@ import httpx
 import pytest
 import respx
 
-from infisical_mcp._generated.permission_catalog import SYNC_DESTINATIONS
+from infisical_mcp._generated.permission_catalog import ROTATION_TYPES, SYNC_DESTINATIONS
 from infisical_mcp.client import InfisicalClient
 from infisical_mcp.config import Config
 from infisical_mcp.server import build_registry
@@ -35,6 +35,9 @@ BRANCHING_TOOLS = {
     "invite-members-to-project",
     # path comes from the caller, not from the tool; covered in test_tools_raw.py
     "infisical-api-request",
+    # needs a non-empty org roles response to learn the org id; covered by
+    # test_org_audit_end_to_end in test_tools_access.py
+    "audit-org-access",
 }
 
 
@@ -44,17 +47,19 @@ def full_registry():
             "INFISICAL_AUTH_METHOD": "access-token",
             "INFISICAL_TOKEN": "st.abc",
             "INFISICAL_MCP_MODE": "admin",
-            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance",
+            "INFISICAL_MCP_TOOLSETS": "core,secrets,syncs,governance,org,kms",
         }
     )
     return build_registry(config, InfisicalClient(config))
 
 
 def expand(path: str) -> list[str]:
-    """Sync paths are literal per destination, so expand the placeholder."""
-    if "{destination}" not in path:
-        return [path]
-    return [path.replace("{destination}", d) for d in SYNC_DESTINATIONS]
+    """Sync and rotation paths are literal per type, so expand the placeholder."""
+    if "{destination}" in path:
+        return [path.replace("{destination}", d) for d in SYNC_DESTINATIONS]
+    if "{rotationType}" in path:
+        return [path.replace("{rotationType}", t) for t in ROTATION_TYPES]
+    return [path]
 
 
 def sample(schema: dict[str, Any], name: str) -> Any:
@@ -102,7 +107,7 @@ def test_every_declared_endpoint_exists_in_the_spec():
 
 def test_every_tool_declares_at_least_one_endpoint_or_is_local():
     registry = full_registry()
-    local = {"describe-permission-subjects", "infisical-api-request"}
+    local = {"describe-permission-subjects", "describe-org-permission-subjects", "infisical-api-request"}
     undeclared = [spec.name for spec in registry.specs if not spec.endpoints and spec.name not in local]
     assert undeclared == []
 
@@ -126,13 +131,13 @@ def registry_for(mode: str, toolsets: str):
 
 
 def test_readme_tool_counts_are_accurate():
-    # README.md states 32 / 46 / 61 tools for these three profiles. This
+    # README.md states 63 / 82 / 154 tools for these three profiles. This
     # pins those numbers so they can't silently drift out of sync with the
     # code. If this fails, fix the code or the README - never just the
     # expected numbers here without re-checking why the count moved.
-    assert len(registry_for("write", "core,secrets").registered_names()) == 32
-    assert len(registry_for("admin", "core,secrets").registered_names()) == 46
-    assert len(registry_for("admin", "core,secrets,syncs,governance").registered_names()) == 61
+    assert len(registry_for("write", "core,secrets").registered_names()) == 63
+    assert len(registry_for("admin", "core,secrets").registered_names()) == 82
+    assert len(registry_for("admin", "core,secrets,syncs,governance,org,kms").registered_names()) == 154
 
 
 # Computed once at collection; each test still builds its own registry

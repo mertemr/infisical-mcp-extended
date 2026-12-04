@@ -10,7 +10,16 @@ CONTRACT = Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated/a
 
 
 def test_catalog_covers_every_subject():
-    assert len(PERMISSION_SUBJECTS) == 51
+    assert len(PERMISSION_SUBJECTS) == 56
+
+
+def test_org_catalog_is_collected_separately():
+    from infisical_mcp._generated.permission_catalog import ORG_PERMISSION_SUBJECTS
+
+    assert len(ORG_PERMISSION_SUBJECTS) == 33
+    assert ORG_PERMISSION_SUBJECTS["role"].actions == ("read", "create", "edit", "delete")
+    for subject, spec in ORG_PERMISSION_SUBJECTS.items():
+        assert spec.actions, f"org {subject} has no actions"
 
 
 def test_secrets_subject_matches_the_published_spec():
@@ -78,3 +87,11 @@ def test_sync_destinations_are_collected():
     assert "aws-parameter-store" in SYNC_DESTINATIONS
     assert "options" not in SYNC_DESTINATIONS
     assert len(SYNC_DESTINATIONS) >= 45
+
+
+def test_rotation_types_are_collected():
+    from infisical_mcp._generated.permission_catalog import ROTATION_TYPES
+
+    assert "postgres-credentials" in ROTATION_TYPES
+    assert "options" not in ROTATION_TYPES
+    assert len(ROTATION_TYPES) >= 25

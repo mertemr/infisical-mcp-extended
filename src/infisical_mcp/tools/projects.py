@@ -8,7 +8,8 @@ from pydantic import Field
 
 from ..registry import ToolRegistry
 
-ProjectType = Literal["secret-manager", "cert-manager", "kms", "ssh"]
+# 'ssh' is gone from the current spec but kept so older self-hosted instances still accept it.
+ProjectType = Literal["secret-manager", "cert-manager", "kms", "secret-scanning", "pam", "agent-vault", "ssh"]
 
 
 def register(registry: ToolRegistry) -> None:
@@ -22,7 +23,7 @@ def register(registry: ToolRegistry) -> None:
     )
     async def list_projects(
         type: Annotated[
-            Literal["secret-manager", "cert-manager", "kms", "ssh", "all"],
+            Literal[ProjectType, "all"],
             Field(description="Filter by project type. 'all' returns every project."),
         ] = "all",
         includeRoles: Annotated[bool, Field(description="Include each project's roles in the response.")] = False,
@@ -46,6 +47,16 @@ def register(registry: ToolRegistry) -> None:
     async def get_project(projectId: str) -> dict[str, Any]:
         """Get one project with its settings and environments."""
         return await client.request("GET", f"/api/v1/projects/{projectId}")
+
+    @registry.tool(
+        name="get-project-by-slug",
+        toolset="core",
+        min_mode="read-only",
+        endpoints=(("GET", "/api/v1/projects/slug/{slug}"),),
+    )
+    async def get_project_by_slug(slug: str) -> dict[str, Any]:
+        """Get one project by its slug, with its settings and environments."""
+        return await client.request("GET", f"/api/v1/projects/slug/{slug}")
 
     @registry.tool(
         name="create-project",
@@ -104,8 +115,21 @@ def register(registry: ToolRegistry) -> None:
         showSnapshotsLegacy: bool | None = None,
         secretDetectionIgnoreValues: list[str] | None = None,
         pitVersionLimit: Annotated[int | None, Field(description="How many point-in-time versions to retain.")] = None,
+        auditLogsRetentionDays: Annotated[
+            int | None,
+            Field(
+                description=(
+                    "Days to keep audit logs, 1-365. Self-hosted and dedicated instances only, "
+                    "and capped by the plan's retention."
+                )
+            ),
+        ] = None,
     ) -> dict[str, Any]:
-        """Update a project's name, slug or settings. Only supplied fields change."""
+        """Update a project's name, slug or settings. Only supplied fields change.
+
+        `secretDetectionIgnoreValues` replaces the whole ignore list: read the
+        current one with get-project and resend every value that should stay.
+        """
         return await client.request(
             "PATCH",
             f"/api/v1/projects/{projectId}",
@@ -120,6 +144,7 @@ def register(registry: ToolRegistry) -> None:
                 "showSnapshotsLegacy": showSnapshotsLegacy,
                 "secretDetectionIgnoreValues": secretDetectionIgnoreValues,
                 "pitVersionLimit": pitVersionLimit,
+                "auditLogsRetentionDays": auditLogsRetentionDays,
             },
         )
 

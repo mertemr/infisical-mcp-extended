@@ -1,4 +1,11 @@
 {
+ "/api/status": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/additional-privilege/identity": {
   "delete": {
    "body": [
@@ -70,6 +77,333 @@
     "organization",
     "password"
    ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/members": {
+  "delete": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  },
+  "post": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/members/available": {
+  "get": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/services": {
+  "post": {
+   "body": [
+    "credential",
+    "hostPattern",
+    "name"
+   ],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/services/{serviceId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "accessBundleId",
+    "serviceId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "accessBundleId",
+    "serviceId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/variables": {
+  "get": {
+   "body": [],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "key",
+    "value"
+   ],
+   "path": [
+    "accessBundleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/variables/{variableId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "accessBundleId",
+    "variableId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "accessBundleId",
+    "variableId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/access-bundles/{accessBundleId}/variables/{variableId}/value": {
+  "get": {
+   "body": [],
+   "path": [
+    "accessBundleId",
+    "variableId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/app-connections/aws": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/app-connections/aws/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/members": {
+  "delete": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "patch": {
+   "body": [
+    "role"
+   ],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "role"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/members/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/proxies": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/proxies/{proxyId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "proxyId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "proxyId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/proxies/{proxyId}/revoke": {
+  "post": {
+   "body": [],
+   "path": [
+    "proxyId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/proxies/{proxyId}/token-auth/enrollment-token": {
+  "post": {
+   "body": [],
+   "path": [
+    "proxyId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/sessions": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "accessBundles"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/sessions/{sessionId}": {
+  "get": {
+   "body": [],
+   "path": [
+    "sessionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/sessions/{sessionId}/logs": {
+  "get": {
+   "body": [],
+   "path": [
+    "sessionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/sessions/{sessionId}/logs/tail": {
+  "get": {
+   "body": [],
+   "path": [
+    "sessionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/sessions/{sessionId}/revoke": {
+  "post": {
+   "body": [],
+   "path": [
+    "sessionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/agent-vault/settings/session-logs": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "patch": {
+   "body": [],
    "path": [],
    "query": []
   }
@@ -1445,6 +1779,68 @@
    "query": []
   }
  },
+ "/api/v1/app-connections/daytona": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/daytona/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/daytona/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/daytona/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/daytona/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/app-connections/dbt": {
   "get": {
    "body": [],
@@ -2561,6 +2957,68 @@
    "query": []
   }
  },
+ "/api/v1/app-connections/hpe-ilo": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/hpe-ilo/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/hpe-ilo/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/hpe-ilo/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/hpe-ilo/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/app-connections/humanitec": {
   "get": {
    "body": [],
@@ -2615,6 +3073,68 @@
   }
  },
  "/api/v1/app-connections/humanitec/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/keeper": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/keeper/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/keeper/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/keeper/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/keeper/{connectionId}/rotate-credentials": {
   "post": {
    "body": [],
    "path": [
@@ -3870,6 +4390,68 @@
    "query": []
   }
  },
+ "/api/v1/app-connections/palo-alto-networks": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/palo-alto-networks/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/palo-alto-networks/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/palo-alto-networks/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/palo-alto-networks/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/app-connections/postgres": {
   "get": {
    "body": [],
@@ -3924,6 +4506,68 @@
   }
  },
  "/api/v1/app-connections/postgres/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/powerdns": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/powerdns/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/powerdns/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/powerdns/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/powerdns/{connectionId}/rotate-credentials": {
   "post": {
    "body": [],
    "path": [
@@ -4554,6 +5198,68 @@
    "query": []
   }
  },
+ "/api/v1/app-connections/stripe": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/stripe/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/stripe/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/stripe/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/stripe/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/app-connections/supabase": {
   "get": {
    "body": [],
@@ -4856,6 +5562,68 @@
   }
  },
  "/api/v1/app-connections/trigger-dev/{connectionId}/rotate-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/ultradns": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "name"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/ultradns/available": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/ultradns/connection-name/{connectionName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "connectionName"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/ultradns/{connectionId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "connectionId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/app-connections/ultradns/{connectionId}/rotate-credentials": {
   "post": {
    "body": [],
    "path": [
@@ -5478,10 +6246,8 @@
   },
   "post": {
    "body": [
-    "allowedAudience",
     "allowedNames",
-    "allowedNamespaces",
-    "kubernetesHost"
+    "allowedNamespaces"
    ],
    "path": [
     "identityId"
@@ -5618,9 +6384,7 @@
   },
   "post": {
    "body": [
-    "boundClaims",
-    "boundIssuer",
-    "oidcDiscoveryUrl"
+    "boundClaims"
    ],
    "path": [
     "identityId"
@@ -7634,6 +8398,16 @@
    "query": []
   }
  },
+ "/api/v1/cert-manager/signers/{signerId}/operations/{operationId}": {
+  "get": {
+   "body": [],
+   "path": [
+    "operationId",
+    "signerId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/cert-manager/signers/{signerId}/permissions": {
   "get": {
    "body": [],
@@ -8027,6 +8801,22 @@
    "query": []
   }
  },
+ "/api/v1/cert-manager/syncs/certificate-orders/search": {
+  "post": {
+   "body": [
+    "certificateOrderIds"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/certificates/search": {
+  "post": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/cert-manager/syncs/chef": {
   "get": {
    "body": [],
@@ -8201,6 +8991,64 @@
    "query": []
   }
  },
+ "/api/v1/cert-manager/syncs/gcp-certificate-manager": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/gcp-certificate-manager/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/gcp-certificate-manager/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/gcp-certificate-manager/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/cert-manager/syncs/kemp-loadmaster": {
   "get": {
    "body": [],
@@ -8285,6 +9133,17 @@
    "query": []
   }
  },
+ "/api/v1/cert-manager/syncs/linux-server/test-health-check": {
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/cert-manager/syncs/linux-server/{pkiSyncId}": {
   "delete": {
    "body": [],
@@ -8309,6 +9168,15 @@
   }
  },
  "/api/v1/cert-manager/syncs/linux-server/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/linux-server/{pkiSyncId}/run-health-check": {
   "post": {
    "body": [],
    "path": [
@@ -8439,6 +9307,122 @@
    "query": []
   }
  },
+ "/api/v1/cert-manager/syncs/palo-alto-networks": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks-ssl-tls-profile": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/palo-alto-networks/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/cert-manager/syncs/windows-server": {
   "get": {
    "body": [],
@@ -8450,6 +9434,17 @@
     "connectionId",
     "destinationConfig",
     "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/windows-server/test-health-check": {
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
     "syncOptions"
    ],
    "path": [],
@@ -8480,6 +9475,15 @@
   }
  },
  "/api/v1/cert-manager/syncs/windows-server/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/cert-manager/syncs/windows-server/{pkiSyncId}/run-health-check": {
   "post": {
    "body": [],
    "path": [
@@ -8854,6 +9858,13 @@
    "query": []
   }
  },
+ "/api/v1/identities/details": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/identities/search": {
   "post": {
    "body": [],
@@ -8893,11 +9904,7 @@
    ]
   },
   "post": {
-   "body": [
-    "authMethod",
-    "name",
-    "templateFields"
-   ],
+   "body": [],
    "path": [],
    "query": []
   }
@@ -9244,6 +10251,20 @@
     "organizationId",
     "searchBase",
     "url"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/organization/audit-log-settings": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "put": {
+   "body": [
+    "eventClasses"
    ],
    "path": [],
    "query": []
@@ -10284,6 +11305,22 @@
    "query": []
   }
  },
+ "/api/v1/pki/syncs/certificate-orders/search": {
+  "post": {
+   "body": [
+    "certificateOrderIds"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/certificates/search": {
+  "post": {
+   "body": [],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/pki/syncs/chef": {
   "get": {
    "body": [],
@@ -10458,6 +11495,64 @@
    "query": []
   }
  },
+ "/api/v1/pki/syncs/gcp-certificate-manager": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/gcp-certificate-manager/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/gcp-certificate-manager/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/gcp-certificate-manager/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/pki/syncs/kemp-loadmaster": {
   "get": {
    "body": [],
@@ -10542,6 +11637,17 @@
    "query": []
   }
  },
+ "/api/v1/pki/syncs/linux-server/test-health-check": {
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
  "/api/v1/pki/syncs/linux-server/{pkiSyncId}": {
   "delete": {
    "body": [],
@@ -10566,6 +11672,15 @@
   }
  },
  "/api/v1/pki/syncs/linux-server/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/linux-server/{pkiSyncId}/run-health-check": {
   "post": {
    "body": [],
    "path": [
@@ -10696,6 +11811,122 @@
    "query": []
   }
  },
+ "/api/v1/pki/syncs/palo-alto-networks": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks-ssl-tls-profile": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": []
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks-ssl-tls-profile/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks/{pkiSyncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/palo-alto-networks/{pkiSyncId}/sync": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/pki/syncs/windows-server": {
   "get": {
    "body": [],
@@ -10707,6 +11938,17 @@
     "connectionId",
     "destinationConfig",
     "name",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/windows-server/test-health-check": {
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
     "syncOptions"
    ],
    "path": [],
@@ -10737,6 +11979,15 @@
   }
  },
  "/api/v1/pki/syncs/windows-server/{pkiSyncId}/remove-certificates": {
+  "post": {
+   "body": [],
+   "path": [
+    "pkiSyncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/pki/syncs/windows-server/{pkiSyncId}/run-health-check": {
   "post": {
    "body": [],
    "path": [
@@ -10886,6 +12137,24 @@
   },
   "patch": {
    "body": [],
+   "path": [
+    "projectId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/projects/{projectId}/audit-log-settings": {
+  "get": {
+   "body": [],
+   "path": [
+    "projectId"
+   ],
+   "query": []
+  },
+  "put": {
+   "body": [
+    "eventClasses"
+   ],
    "path": [
     "projectId"
    ],
@@ -11349,44 +12618,6 @@
    "path": [
     "projectId",
     "roleId"
-   ],
-   "query": []
-  }
- },
- "/api/v1/projects/{projectId}/secret-validation-rules": {
-  "get": {
-   "body": [],
-   "path": [
-    "projectId"
-   ],
-   "query": []
-  },
-  "post": {
-   "body": [
-    "name",
-    "rule",
-    "secretPath"
-   ],
-   "path": [
-    "projectId"
-   ],
-   "query": []
-  }
- },
- "/api/v1/projects/{projectId}/secret-validation-rules/{ruleId}": {
-  "delete": {
-   "body": [],
-   "path": [
-    "projectId",
-    "ruleId"
-   ],
-   "query": []
-  },
-  "patch": {
-   "body": [],
-   "path": [
-    "projectId",
-    "ruleId"
    ],
    "query": []
   }
@@ -12784,6 +14015,91 @@
    "query": []
   }
  },
+ "/api/v1/secret-syncs/cloudflare-secrets-store": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "environment",
+    "name",
+    "projectId",
+    "secretPath",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/cloudflare-secrets-store/sync-name/{syncName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "syncName"
+   ],
+   "query": [
+    "projectId"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/cloudflare-secrets-store/{syncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/cloudflare-secrets-store/{syncId}/import-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": [
+    "importBehavior"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/cloudflare-secrets-store/{syncId}/remove-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/cloudflare-secrets-store/{syncId}/sync-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/secret-syncs/cloudflare-workers": {
   "get": {
    "body": [],
@@ -12946,6 +14262,91 @@
   }
  },
  "/api/v1/secret-syncs/databricks/{syncId}/sync-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/daytona": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "environment",
+    "name",
+    "projectId",
+    "secretPath",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/daytona/sync-name/{syncName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "syncName"
+   ],
+   "query": [
+    "projectId"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/daytona/{syncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/daytona/{syncId}/import-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": [
+    "importBehavior"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/daytona/{syncId}/remove-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/daytona/{syncId}/sync-secrets": {
   "post": {
    "body": [],
    "path": [
@@ -13881,6 +15282,91 @@
   }
  },
  "/api/v1/secret-syncs/humanitec/{syncId}/sync-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "destinationConfig",
+    "environment",
+    "name",
+    "projectId",
+    "secretPath",
+    "syncOptions"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager/sync-name/{syncName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "syncName"
+   ],
+   "query": [
+    "projectId"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager/{syncId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager/{syncId}/import-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": [
+    "importBehavior"
+   ]
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager/{syncId}/remove-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "syncId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-syncs/keeper-password-manager/{syncId}/sync-secrets": {
   "post": {
    "body": [],
    "path": [
@@ -15681,6 +17167,142 @@
    "query": []
   }
  },
+ "/api/v1/secret-validation-rules": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  }
+ },
+ "/api/v1/secret-validation-rules/dynamic-secrets": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "name",
+    "passwordConstraints",
+    "projectId",
+    "providers",
+    "secretPath"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-validation-rules/dynamic-secrets/{ruleId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-validation-rules/secret-rotations": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "name",
+    "passwordConstraints",
+    "projectId",
+    "providers",
+    "secretPath"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-validation-rules/secret-rotations/{ruleId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v1/secret-validation-rules/static-secrets": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "name",
+    "projectId",
+    "secretPath"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v1/secret-validation-rules/static-secrets/{ruleId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "ruleId"
+   ],
+   "query": []
+  }
+ },
  "/api/v1/shared-secrets": {
   "get": {
    "body": [],
@@ -17426,6 +19048,104 @@
    "query": []
   }
  },
+ "/api/v2/secret-rotations/gcp-service-account-key": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "environment",
+    "name",
+    "parameters",
+    "projectId",
+    "rotationInterval",
+    "secretPath",
+    "secretsMapping"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/rotation-name/{rotationName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "rotationName"
+   ],
+   "query": [
+    "environment",
+    "projectId",
+    "secretPath"
+   ]
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/{rotationId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/{rotationId}/check-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/{rotationId}/generated-credentials": {
+  "get": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/{rotationId}/move": {
+  "post": {
+   "body": [
+    "destinationEnvironment",
+    "destinationSecretPath"
+   ],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/gcp-service-account-key/{rotationId}/rotate-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
  "/api/v2/secret-rotations/hp-ilo-local-account": {
   "get": {
    "body": [],
@@ -18814,6 +20534,104 @@
    "query": []
   }
  },
+ "/api/v2/secret-rotations/stripe-api-key": {
+  "get": {
+   "body": [],
+   "path": [],
+   "query": [
+    "projectId"
+   ]
+  },
+  "post": {
+   "body": [
+    "connectionId",
+    "environment",
+    "name",
+    "parameters",
+    "projectId",
+    "rotationInterval",
+    "secretPath",
+    "secretsMapping"
+   ],
+   "path": [],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/rotation-name/{rotationName}": {
+  "get": {
+   "body": [],
+   "path": [
+    "rotationName"
+   ],
+   "query": [
+    "environment",
+    "projectId",
+    "secretPath"
+   ]
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/{rotationId}": {
+  "delete": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  },
+  "get": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  },
+  "patch": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/{rotationId}/check-credentials": {
+  "post": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/{rotationId}/generated-credentials": {
+  "get": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/{rotationId}/move": {
+  "post": {
+   "body": [
+    "destinationEnvironment",
+    "destinationSecretPath"
+   ],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
+ "/api/v2/secret-rotations/stripe-api-key/{rotationId}/rotate-secrets": {
+  "post": {
+   "body": [],
+   "path": [
+    "rotationId"
+   ],
+   "query": []
+  }
+ },
  "/api/v2/secret-rotations/supabase-api-key": {
   "get": {
    "body": [],
@@ -19122,333 +20940,6 @@
    "body": [],
    "path": [
     "rotationId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/configs": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  },
-  "patch": {
-   "body": [
-    "content"
-   ],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  }
- },
- "/api/v2/secret-scanning/data-sources": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  },
-  "post": {
-   "body": [
-    "config",
-    "connectionId",
-    "name",
-    "projectId"
-   ],
-   "path": [],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/data-source-name/{sourceName}": {
-  "get": {
-   "body": [],
-   "path": [
-    "sourceName"
-   ],
-   "query": [
-    "projectId"
-   ]
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/{dataSourceId}": {
-  "delete": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "patch": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/{dataSourceId}/resources": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/{dataSourceId}/resources/{resourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId",
-    "resourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/{dataSourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/bitbucket/{dataSourceId}/scans": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  },
-  "post": {
-   "body": [
-    "config",
-    "connectionId",
-    "name",
-    "projectId"
-   ],
-   "path": [],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/data-source-name/{sourceName}": {
-  "get": {
-   "body": [],
-   "path": [
-    "sourceName"
-   ],
-   "query": [
-    "projectId"
-   ]
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/{dataSourceId}": {
-  "delete": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "patch": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/{dataSourceId}/resources": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/{dataSourceId}/resources/{resourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId",
-    "resourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/{dataSourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/github/{dataSourceId}/scans": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  },
-  "post": {
-   "body": [
-    "config",
-    "connectionId",
-    "name",
-    "projectId"
-   ],
-   "path": [],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/data-source-name/{sourceName}": {
-  "get": {
-   "body": [],
-   "path": [
-    "sourceName"
-   ],
-   "query": [
-    "projectId"
-   ]
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/{dataSourceId}": {
-  "delete": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  },
-  "patch": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/{dataSourceId}/resources": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/{dataSourceId}/resources/{resourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId",
-    "resourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/{dataSourceId}/scan": {
-  "post": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/gitlab/{dataSourceId}/scans": {
-  "get": {
-   "body": [],
-   "path": [
-    "dataSourceId"
-   ],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/data-sources/options": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/findings": {
-  "get": {
-   "body": [],
-   "path": [],
-   "query": [
-    "projectId"
-   ]
-  },
-  "patch": {
-   "body": [],
-   "path": [],
-   "query": []
-  }
- },
- "/api/v2/secret-scanning/findings/{findingId}": {
-  "patch": {
-   "body": [],
-   "path": [
-    "findingId"
    ],
    "query": []
   }
