@@ -24,13 +24,28 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         conditions={},
         inverted=True,
     ),
+    'agent-vault-hooks': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=True,
+    ),
     'agent-vault-proxies': SubjectSpec(
         actions=('read', 'create', 'edit', 'delete', 'issue-token', 'revoke'),
         conditions={},
         inverted=True,
     ),
     'agent-vault-sessions': SubjectSpec(
-        actions=('read', 'create', 'revoke'),
+        actions=('read', 'create', 'edit', 'revoke', 'read-any', 'edit-any', 'revoke-any', 'create-with-inline-services', 'create-with-inline-skills'),
+        conditions={},
+        inverted=True,
+    ),
+    'agent-vault-skills': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete'),
+        conditions={},
+        inverted=True,
+    ),
+    'agent-vault-variables': SubjectSpec(
+        actions=('read', 'create', 'edit', 'delete', 'read-value'),
         conditions={},
         inverted=True,
     ),
@@ -107,7 +122,7 @@ PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         inverted=True,
     ),
     'cmek': SubjectSpec(
-        actions=('read', 'create', 'edit', 'delete', 'encrypt', 'decrypt', 'sign', 'verify', 'generate-mac', 'verify-mac', 'rotate', 'export-private-key'),
+        actions=('read', 'create', 'edit', 'delete', 'encrypt', 'decrypt', 'sign', 'verify', 'generate-mac', 'verify-mac', 'rotate', 'export-private-key', 'publish-public-key'),
         conditions={},
         inverted=False,
     ),
@@ -387,6 +402,11 @@ ORG_PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
         },
         inverted=True,
     ),
+    'audit-log-streams': SubjectSpec(
+        actions=('read', 'edit'),
+        conditions={},
+        inverted=False,
+    ),
     'audit-logs': SubjectSpec(
         actions=('read', 'edit'),
         conditions={},
@@ -552,7 +572,7 @@ ORG_PERMISSION_SUBJECTS: dict[str, SubjectSpec] = {
 ORG_DEPRECATED_SUBJECTS: tuple[str, ...] = ()
 
 
-SYNC_DESTINATIONS: tuple[str, ...] = ('1password', 'aws-parameter-store', 'aws-secrets-manager', 'azure-app-configuration', 'azure-devops', 'azure-entra-id-scim', 'azure-key-vault', 'bitbucket', 'camunda', 'checkly', 'chef', 'circleci', 'cloud-66', 'cloudflare-pages', 'cloudflare-secrets-store', 'cloudflare-workers', 'databricks', 'daytona', 'devin', 'digital-ocean-app-platform', 'external-infisical', 'flyio', 'gcp-secret-manager', 'github', 'gitlab', 'hashicorp-vault', 'hasura-cloud', 'heroku', 'humanitec', 'keeper-password-manager', 'laravel-forge', 'netlify', 'northflank', 'oci-vault', 'octopus-deploy', 'ona', 'ovh', 'qovery', 'railway', 'render', 'rundeck', 'snowflake', 'spacelift', 'supabase', 'teamcity', 'terraform-cloud', 'travis-ci', 'trigger-dev', 'vercel', 'windmill', 'zabbix')
+SYNC_DESTINATIONS: tuple[str, ...] = ('1password', 'aws-parameter-store', 'aws-secrets-manager', 'azure-app-configuration', 'azure-devops', 'azure-entra-id-scim', 'azure-key-vault', 'bitbucket', 'camunda', 'checkly', 'chef', 'circleci', 'cloud-66', 'cloudflare-pages', 'cloudflare-secrets-store', 'cloudflare-workers', 'convex', 'coolify', 'databricks', 'daytona', 'devin', 'digital-ocean-app-platform', 'external-infisical', 'flyio', 'gcp-secret-manager', 'github', 'gitlab', 'hashicorp-vault', 'hasura-cloud', 'heroku', 'humanitec', 'jenkins', 'keeper-password-manager', 'laravel-forge', 'netlify', 'northflank', 'oci-vault', 'octopus-deploy', 'ona', 'ovh', 'portainer', 'qovery', 'railway', 'render', 'rundeck', 'snowflake', 'spacelift', 'supabase', 'teamcity', 'terraform-cloud', 'travis-ci', 'trigger-dev', 'vercel', 'windmill', 'zabbix')
 
 
-ROTATION_TYPES: tuple[str, ...] = ('auth0-client-secret', 'aws-iam-user-secret', 'azure-client-secret', 'cloudflare-api-token', 'cloudflare-r2-access-key', 'convex-access-key', 'databricks-service-principal-secret', 'datadog-api-key', 'datadog-application-key-secret', 'dbt-service-token', 'fireworks-api-key', 'gcp-service-account-key', 'hp-ilo-local-account', 'ldap-password', 'litellm-api-key', 'mongodb-credentials', 'mssql-credentials', 'mysql-credentials', 'okta-client-secret', 'open-router-api-key', 'openai-service-account', 'oracledb-credentials', 'postgres-credentials', 'redis-credentials', 'salesforce-oauth-credentials', 'snowflake-user-key-pair', 'stripe-api-key', 'supabase-api-key', 'unix-linux-local-account', 'windows-local-account')
+ROTATION_TYPES: tuple[str, ...] = ('auth0-client-secret', 'aws-iam-user-secret', 'azure-client-secret', 'clickhouse-credentials', 'cloudflare-api-token', 'cloudflare-r2-access-key', 'convex-access-key', 'databricks-service-principal-secret', 'datadog-api-key', 'datadog-application-key-secret', 'dbt-service-token', 'fireworks-api-key', 'gcp-service-account-key', 'gitlab-group-access-token', 'gitlab-service-account-token', 'hp-ilo-local-account', 'ldap-password', 'litellm-api-key', 'mongodb-credentials', 'mssql-credentials', 'mysql-credentials', 'okta-client-secret', 'open-router-api-key', 'openai-service-account', 'oracledb-credentials', 'postgres-credentials', 'redis-credentials', 'salesforce-oauth-credentials', 'snowflake-user-key-pair', 'stripe-api-key', 'supabase-api-key', 'unix-linux-local-account', 'windows-local-account')
