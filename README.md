@@ -166,6 +166,9 @@ gemini mcp add -s user \
   infisical uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
 ```
 
+As yourself: `-e INFISICAL_AUTH_METHOD=infisical-cli` only. Gemini CLI starts
+MCP servers only in folders you have trusted; check with `gemini mcp list`.
+
 </details>
 
 <details>
