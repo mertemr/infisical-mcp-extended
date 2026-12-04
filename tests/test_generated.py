@@ -10,13 +10,13 @@ CONTRACT = Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated/a
 
 
 def test_catalog_covers_every_subject():
-    assert len(PERMISSION_SUBJECTS) == 56
+    assert len(PERMISSION_SUBJECTS) == 59
 
 
 def test_org_catalog_is_collected_separately():
     from infisical_mcp._generated.permission_catalog import ORG_PERMISSION_SUBJECTS
 
-    assert len(ORG_PERMISSION_SUBJECTS) == 33
+    assert len(ORG_PERMISSION_SUBJECTS) == 34
     assert ORG_PERMISSION_SUBJECTS["role"].actions == ("read", "create", "edit", "delete")
     for subject, spec in ORG_PERMISSION_SUBJECTS.items():
         assert spec.actions, f"org {subject} has no actions"

@@ -91,7 +91,7 @@ def test_glob_is_rejected_on_a_key_that_does_not_support_it():
 
 def test_describe_subjects_returns_the_whole_catalog():
     described = describe_subjects()
-    assert len(described["subjects"]) == 56
+    assert len(described["subjects"]) == 59
     assert described["operators"]["$glob"]
 
 
@@ -145,7 +145,7 @@ def test_a_project_action_on_a_shared_subject_is_rejected_for_an_org_role():
 
 def test_describe_org_subjects_returns_the_org_catalog():
     described = describe_org_subjects()
-    assert len(described["subjects"]) == 33
+    assert len(described["subjects"]) == 34
     assert "secrets" not in described["subjects"]
     assert "legacyActions" not in described["subjects"]["member"]
 
