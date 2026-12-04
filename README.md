@@ -110,31 +110,19 @@ Requires [uv](https://docs.astral.sh/uv/). No clone needed:
 uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
 ```
 
-Pin a version with `@v1.0.0` or a commit sha at the end of the URL.
+For example, in Claude Code:
 
-## Claude Code / Claude Desktop configuration
-
-```json
-{
-  "mcpServers": {
-    "infisical": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/mertemr/infisical-mcp-extended",
-        "infisical-mcp"
-      ],
-      "env": {
-        "INFISICAL_AUTH_METHOD": "universal-auth",
-        "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID": "...",
-        "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET": "...",
-        "INFISICAL_MCP_MODE": "write",
-        "INFISICAL_MCP_TOOLSETS": "core,secrets"
-      }
-    }
-  }
-}
+```bash
+claude mcp add infisical \
+  -e INFISICAL_AUTH_METHOD=universal-auth \
+  -e INFISICAL_UNIVERSAL_AUTH_CLIENT_ID=<client-id> \
+  -e INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET=<client-secret> \
+  -- uvx --from git+https://github.com/mertemr/infisical-mcp-extended infisical-mcp
 ```
+
+[INSTALL.md](INSTALL.md) has the one-command or one-click install for Claude
+Code, Claude Desktop, Codex CLI, VS Code and Gemini CLI. Pin a version with
+`@<tag-or-commit>` at the end of the URL.
 
 ## Configuration
 
