@@ -7,9 +7,11 @@ secrets, rotations, members, project and organization roles, groups, machine
 identities, secret syncs, KMS keys, audit logs, and reports of who can reach
 which secrets.
 
-It is a drop-in replacement for the official `@infisical/mcp` server: same tool
-names, same authentication variables. It is **not affiliated with Infisical** —
-see [below](#not-affiliated-with-infisical).
+It is compatible with the official `@infisical/mcp` server's tool names, argument
+names and authentication variables, so most configurations work by swapping the
+command. It is not a full drop-in: see the differences in
+[Why "Extended"](#why-extended). It is **not affiliated with Infisical** — see
+[below](#not-affiliated-with-infisical).
 
 ## Why "Extended"
 
@@ -254,6 +256,10 @@ MIT licensed; the official server is TypeScript and Apache-2.0. What it
 deliberately shares is the *interface* — the same tool names, argument names and
 authentication variables — so an existing configuration keeps working when you
 swap the command.
+
+Tools that call enterprise or paid Infisical features only work if your Infisical
+instance or plan includes them. Your use of Infisical remains governed by your own
+agreement with Infisical Inc.
 
 Bugs, gaps and design choices here are this project's, not Infisical's. Please
 report them on [this repository's

@@ -23,6 +23,11 @@ OUT_DIR = Path(__file__).resolve().parents[1] / "src/infisical_mcp/_generated"
 
 HEADER = '''"""Generated from Infisical's OpenAPI spec. Do not edit by hand.
 
+Interface facts (paths, parameter and permission names) extracted from
+Infisical's public OpenAPI spec at https://app.infisical.com/api/docs/json.
+No descriptive text from the spec is included. Infisical is a trademark of
+Infisical Inc.
+
 Regenerate with:
     uv run python scripts/generate_from_openapi.py
 """
